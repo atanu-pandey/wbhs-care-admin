@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#4c1d95" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>WBHS Care Admin</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <link rel="stylesheet" href="/app.css?v=3" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"
+          onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js'"></script>
+</head>
+<body class="is-auth-screen">
+  <div id="offlineBanner" class="offline-banner hidden" role="status">
+    <span>⚠ Offline — uploads &amp; publishing are paused until back online.</span>
+  </div>
+
+  <!-- Independent Admin Login Screen -->
+  <section id="authScreen" class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <img src="/icon-192.png" alt="WBHS Care Admin" />
+        <div>
+          <h1>WBHS Care Admin</h1>
+          <p>Fast mobile-first workspace</p>
+        </div>
+      </div>
+      <div id="authStatus" class="status hidden"></div>
+      <form id="emailLoginForm" autocomplete="on">
+        <div class="field">
+          <label for="loginEmail">Admin Email</label>
+          <input id="loginEmail" type="email" inputmode="email" required placeholder="admin@myhealthmentor.in" />
+        </div>
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <input id="loginPass" type="password" required placeholder="Enter password" />
+        </div>
+        <button type="submit" id="emailLoginBtn" class="btn btn-primary">Sign In</button>
+      </form>
+      <div class="divider">OR</div>
+      <button type="button" id="googleLoginBtn" class="btn btn-outline">Continue with Google</button>
+      <div class="row-actions" style="justify-content:center;margin-top:12px">
+        <button type="button" id="installPwaAuthBtn" class="btn btn-outline btn-sm hidden">Install App</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Unauthorized Screen -->
+  <section id="unauthScreen" class="auth-wrap hidden">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <img src="/icon-192.png" alt="WBHS Care Admin" />
+        <div>
+          <h1>Access Denied</h1>
+          <p>Admin role required</p>
+        </div>
+      </div>
+      <div class="status err" id="unauthEmailMsg">This account does not have administrator privileges.</div>
+      <button type="button" id="unauthSignOutBtn" class="btn btn-danger">Sign Out</button>
+    </div>
+  </section>
+
+  <!-- Authenticated Work-First Shell -->
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="brand" id="brandHomeBtn" style="cursor:pointer">
+        <img src="/icon-192.png" alt="WBHS Admin" />
+        <div>
+          <div class="brand-title">WBHS Admin</div>
+          <div class="brand-sub" id="adminEmailLabel">admin.myhealthmentor.in</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="installPwaTopBtn" class="icon-pill hidden">Install</button>
+        <button type="button" id="logoutBtn" class="icon-pill">Logout</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- MINIMAL WORK-FIRST HOME (Zero heavy loadAll!) -->
+      <section id="view-home" class="view active">
+        <!-- Lightweight 6-count summary bar (lazy, non-blocking, 45s cache) -->
+        <div class="summary-bar" id="summaryBar">
+          <div class="summary-head">
+            <span id="summaryStatus">Summary</span>
+            <button type="button" id="refreshSummaryBtn" class="mini-refresh" title="Refresh counts">↻ Refresh</button>
+          </div>
+          <div class="stats-6">
+            <div class="stat"><b id="cntHosp" class="skel">—</b><span>Hospitals</span></div>
+            <div class="stat"><b id="cntDoc" class="skel">—</b><span>Doctors</span></div>
+            <div class="stat"><b id="cntDept" class="skel">—</b><span>Depts</span></div>
+            <div class="stat"><b id="cntForms" class="skel">—</b><span>Forms</span></div>
+            <div class="stat"><b id="cntKb" class="skel">—</b><span>Knowledge</span></div>
+            <div class="stat"><b id="cntCorr" class="skel">—</b><span>Pending</span></div>
+          </div>
+        </div>
+
+        <!-- 10 Simple Work-First Module Buttons -->
+        <div class="work-list">
+          <button type="button" class="work-btn primary" data-nav="upload" data-autopick="1">
+            <span class="w-ico">⬆</span>
+            <span class="w-txt"><b>1. Upload Circular / Order</b><small>One-tap PDF picker · Auto ID, OCR &amp; Snapshot</small></span>
+            <span class="w-arr">›</span>
+          </button>
+          <button type="button" class="work-btn" data-nav="circulars">
+            <span class="w-ico">📄</span>
+            <span class="w-txt"><b>2. Manage Circulars / Orders</b><small>Search, edit metadata, archive, retry OCR</small></span>
+            <span class="w-arr">›</span>
+          </button>
+          <button type="button" class="work-btn" data-nav="directory" data-dir="hospitals">
+            <span class="w-ico">🏥</span>
+            <span class="w-txt"><b>3. Hospitals</b><small>Search &amp; manage empanelled HCOs</small></span>
+            <span class="w-arr">›</span>
+          </button>
+          <button type="button" class="work-btn" data-nav="directory" data-dir="doctors">
+            <span class="w-ico">🩺</span>
+            <span class="w-txt"><b>4. Doctors</b><small>Search doctors &amp; affiliations</small></span>
+            <span class="w-arr">›</span>
+          </button>
+          <button type="button" class="work-btn" data-nav="directory" data-dir="depts">
+            <span class="w-ico">🗂</span>
+            <span class="w-txt"><b>5. Departments</b><small>Canonical department master</small></span>
+            <span class="w-arr">›</span>
+          </button>
+          <button type="button" class="work-btn" data-nav="corrections">
+            <span class="w-ico">✅</span>
+            <span class="w-txt"><b>6. User Corrections</b><small>Pending queue · Approve / Reject</small></span>
+            <span class="w-arr">›</span>
+          </button>
+          <button type="button" class="work-btn" data-nav="knowledge">
+            <span class="w-ico">🧠</span>
+            <span class="w-txt"><b>7. Knowledge Base</b><small>Aty Knowledge &amp; quick chat test</small></span>
+            <span class="w-arr">›</span>
+          </button>
+          <button type="button" class="work-btn" data-nav="notices">
+            <span class="w-ico">🔔</span>
+            <span class="w-txt"><b>8. Forms &amp; Notices</b><small>Publish live Bell alerts &amp; notices</small></span>
+            <span class="w-arr">›</span>
+          </button>
+          <button type="button" class="work-btn" data-nav="advanced">
+            <span class="w-ico">🛠</span>
+            <span class="w-txt"><b>9. Advanced Tools</b><small>CSV Import/Export, Activity Logs, OCR Jobs</small></span>
+            <span class="w-arr">›</span>
+          </button>
+          <button type="button" class="work-btn" data-nav="settings">
+            <span class="w-ico">⚙</span>
+            <span class="w-txt"><b>10. Settings / Logout</b><small>Session, offline rules &amp; PWA install</small></span>
+            <span class="w-arr">›</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 1. UPLOAD CIRCULAR (Zero manual UUID / Storage Path / Snapshot JSON) -->
+      <section id="view-upload" class="view">
+        <div class="steps">
+          <div class="step active" id="st-1">1. Upload</div>
+          <div class="step" id="st-2">2. Process</div>
+          <div class="step" id="st-3">3. Review</div>
+          <div class="step" id="st-4">4. Publish</div>
+        </div>
+
+        <div class="card" id="uploadStep1">
+          <h2>Upload Circular / Order</h2>
+          <p class="muted">Select PDF, confirm memo details &amp; upload. ID, storage path, OCR &amp; snapshot are automatic.</p>
+          <div id="uploadStatus" class="status hidden"></div>
+
+          <label class="dropzone" for="pdfInput">
+            <b id="pdfLabel">Tap to select PDF file</b>
+            <span>Max 50 MB · Official WBHS GO / Circular</span>
+            <input id="pdfInput" type="file" accept="application/pdf,.pdf" />
+          </label>
+
+          <div class="field">
+            <label for="memoNo">Memo Number *</label>
+            <input id="memoNo" type="text" placeholder="e.g. 81-F(MED)WB" required />
+          </div>
+          <div class="field">
+            <label for="issueDate">Issue Date</label>
+            <input id="issueDate" type="date" />
+          </div>
+          <div class="field">
+            <label for="titleSubject">Subject / Title *</label>
+            <input id="titleSubject" type="text" placeholder="Short official subject" required />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="docType">Type</label>
+              <select id="docType">
+                <option value="order">Order</option>
+                <option value="circular">Circular</option>
+                <option value="notification">Notification</option>
+                <option value="memorandum">Memorandum</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="docLang">Language</label>
+              <select id="docLang">
+                <option value="en">English</option>
+                <option value="bn">Bengali</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label style="display:flex;align-items:center;gap:8px;font-weight:700">
+              <input id="runOcrChk" type="checkbox" checked style="width:18px;height:18px" />
+              Run automatic OCR &amp; indexing
+            </label>
+          </div>
+          <button type="button" id="btnStageUpload" class="btn btn-primary">Upload &amp; Process</button>
+        </div>
+
+        <div class="card hidden" id="uploadStep3">
+          <h2>Review &amp; Verify</h2>
+          <div id="verifyStatus" class="status ok">Uploaded &amp; staged for review.</div>
+          <div id="stageMetaKv"></div>
+          <pre id="stageOcrPreview" class="ocr-box hidden"></pre>
+          <div class="field" style="margin-top:12px">
+            <label for="verifyNote">Verification Note</label>
+            <input id="verifyNote" type="text" value="Visually checked PDF metadata and pages via Admin PWA." />
+          </div>
+          <div class="row-actions">
+            <button type="button" id="btnVerifyOrder" class="btn btn-ok">Verify &amp; Prepare Publish</button>
+            <button type="button" id="btnRetryOcr" class="btn btn-outline hidden">Retry OCR (No Re-upload)</button>
+            <button type="button" id="btnResetUpload" class="btn btn-outline">New Upload</button>
+          </div>
+        </div>
+
+        <div class="card hidden" id="uploadStep4">
+          <h2>Confirm &amp; Publish</h2>
+          <p class="muted">Snapshot v1 payload generated automatically — no manual JSON.</p>
+          <div id="publishStatus" class="status warn">Ready to publish. Confirmation required.</div>
+          <div id="publishSummaryKv"></div>
+          <div class="field" style="margin-top:12px">
+            <label for="approveNote">Approval Note *</label>
+            <input id="approveNote" type="text" value="Approved for publication via WBHS Care Admin PWA." />
+          </div>
+          <button type="button" id="btnPublishOrder" class="btn btn-primary">Confirm &amp; Publish Live</button>
+        </div>
+      </section>
+
+      <!-- 2. MANAGE CIRCULARS -->
+      <section id="view-circulars" class="view">
+        <div class="card">
+          <h2>Manage Circulars / Orders</h2>
+          <div class="search-bar" style="margin-top:8px">
+            <input id="circSearch" type="search" placeholder="Search memo no. or subject…" />
+            <button type="button" id="circSearchBtn" class="btn btn-primary btn-sm">Go</button>
+          </div>
+          <div id="circStatus" class="status hidden"></div>
+          <div id="circList"></div>
+        </div>
+      </section>
+
+      <!-- 3/4/5. DIRECTORY (Hospitals / Doctors / Departments) -->
+      <section id="view-directory" class="view">
+        <div class="card">
+          <h2 id="dirTitle">Hospitals</h2>
+          <div class="row-actions" style="margin:6px 0 10px">
+            <button type="button" class="btn btn-primary btn-sm" data-dir-tab="hospitals">Hospitals</button>
+            <button type="button" class="btn btn-outline btn-sm" data-dir-tab="doctors">Doctors</button>
+            <button type="button" class="btn btn-outline btn-sm" data-dir-tab="depts">Departments</button>
+          </div>
+          <div class="search-bar">
+            <input id="dirSearch" type="search" placeholder="Search…" />
+            <button type="button" id="dirSearchBtn" class="btn btn-primary btn-sm">Go</button>
+          </div>
+          <div id="dirStatus" class="status hidden"></div>
+          <div id="dirList"></div>
+        </div>
+      </section>
+
+      <!-- 6. USER CORRECTIONS -->
+      <section id="view-corrections" class="view">
+        <div class="card">
+          <h2>User Corrections</h2>
+          <p class="muted">Wired to <code>admin-ops-v2</code> (immutable history in <code>human_review_intake_action_history</code>).</p>
+          <div id="corrStatus" class="status">Loading pending corrections…</div>
+          <div id="corrList"></div>
+        </div>
+      </section>
+
+      <!-- 7. KNOWLEDGE BASE -->
+      <section id="view-knowledge" class="view">
+        <div class="card">
+          <h2>Knowledge Base &amp; Aty Test</h2>
+          <div class="field">
+            <label for="atyTestQ">Ask Aty Live Test</label>
+            <input id="atyTestQ" type="text" placeholder="e.g. WBHS cashless limit koto?" />
+          </div>
+          <button type="button" id="btnTestAty" class="btn btn-primary">Test Live Answer</button>
+          <pre id="atyTestOut" class="ocr-box hidden"></pre>
+        </div>
+      </section>
+
+      <!-- 8. FORMS & NOTICES -->
+      <section id="view-notices" class="view">
+        <div class="card">
+          <h2>Publish Notice / Bell Alert</h2>
+          <div id="noticeStatus" class="status hidden"></div>
+          <div class="field" style="margin-top:8px">
+            <label for="updCat">Category</label>
+            <select id="updCat"><option>Alert</option><option>Update</option><option>Notice</option><option>Info</option></select>
+          </div>
+          <div class="field"><label for="updTitleEn">Title (EN) *</label><input id="updTitleEn" type="text" /></div>
+          <div class="field"><label for="updTitleBn">Title (BN)</label><input id="updTitleBn" type="text" /></div>
+          <div class="field"><label for="updSumEn">Summary (EN) *</label><textarea id="updSumEn" rows="2"></textarea></div>
+          <div class="field"><label for="updSumBn">Summary (BN)</label><textarea id="updSumBn" rows="2"></textarea></div>
+          <button type="button" id="btnPublishNotice" class="btn btn-primary">Publish Alert</button>
+        </div>
+        <div class="card">
+          <h3>Recent Live Notices</h3>
+          <div id="noticeList"></div>
+        </div>
+      </section>
+
+      <!-- 9. ADVANCED TOOLS -->
+      <section id="view-advanced" class="view">
+        <div class="card">
+          <h2>Advanced Tools</h2>
+          <p class="muted">Wired to backend P0/P1 endpoints once deployed on Supabase.</p>
+          <div class="row-actions" style="margin-top:10px">
+            <button type="button" class="btn btn-outline btn-sm" id="btnLoadLogs">Activity Logs</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnCsvExportHosp">Export Hospitals CSV</button>
+          </div>
+          <div id="advStatus" class="status hidden"></div>
+          <div id="advOut" style="margin-top:8px"></div>
+        </div>
+      </section>
+
+      <!-- 10. SETTINGS / LOGOUT -->
+      <section id="view-settings" class="view">
+        <div class="card">
+          <h2>Settings &amp; Session</h2>
+          <div class="kv"><span>Signed in as</span><b id="setEmail">—</b></div>
+          <div class="kv"><span>App Mode</span><b id="setPwaMode">Browser</b></div>
+          <div class="kv"><span>Last Module</span><b id="setLastMod">Home</b></div>
+          <div class="row-actions" style="margin-top:14px">
+            <button type="button" id="btnInstallSet" class="btn btn-outline hidden">Install Admin App</button>
+            <button type="button" id="btnSettingsLogout" class="btn btn-danger">Sign Out</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bnav" aria-label="Admin navigation">
+      <button type="button" class="active" data-nav="home"><span class="ico">🏠</span><span>Home</span></button>
+      <button type="button" data-nav="upload"><span class="ico">⬆</span><span>Upload</span></button>
+      <button type="button" data-nav="circulars"><span class="ico">📄</span><span>Orders</span></button>
+      <button type="button" data-nav="directory"><span class="ico">🏥</span><span>Dir</span></button>
+      <button type="button" data-nav="settings"><span class="ico">⚙</span><span>More</span></button>
+    </nav>
+  </div>
+
+  <script src="/app.js?v=3"></script>
+</body>
+</html>
