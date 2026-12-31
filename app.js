@@ -1,4 +1,4 @@
-/* WBHS Care Admin PWA v8 - Full Catalog CRUD + CSV Import/Export + Ops v2
+/* WBHS Care Admin PWA v9 - Full Catalog CRUD + CSV Import/Export + Ops v2
  * Zero loadAll() at login. Non-blocking 6-count summary with 45s TTL cache.
  * Zero service-role keys. Role-verified via Supabase Auth (app_metadata.role === "admin").
  * Endpoints:
@@ -280,7 +280,7 @@
       if (!res.ok || !out.ok) throw new Error(out?.error?.message || out?.error || `HTTP ${res.status}`);
 
       const sr = out.stage_result || {};
-      stagedOrder = { document_id: sr.document_id || "", storage_path: sr.storage_path || "", memo_no: memoNo, title_subject: title, issue_date: issueDate || null, document_type: $("docType").value, language: backendLang, bilingual: isBilingual };
+      stagedOrder = { document_id: sr.document_id || "", source_id: sr.source_id || "", storage_bucket: sr.storage_bucket || "wbhs-orders", storage_path: sr.storage_path || "", sha256: String(sr.sha256 || "").trim().toLowerCase(), file_size_bytes: Number(sr.file_size_bytes || file.size || 0), memo_no: memoNo, title_subject: title, issue_date: issueDate || null, document_type: $("docType").value, language: backendLang, bilingual: isBilingual };
       $("stageMetaKv").innerHTML = `
         <div class="kv"><span>Memo No.</span><b>${esc(memoNo)}</b></div>
         <div class="kv"><span>Subject</span><b>${esc(title)}</b></div>
@@ -340,6 +340,25 @@
     const btn = $("btnPublishOrder"); btn.disabled = true;
     setStatus("publishStatus", "Publishing atomically…");
     try {
+      let srcObj = {
+        source_id: stagedOrder.source_id || "",
+        storage_bucket: stagedOrder.storage_bucket || "wbhs-orders",
+        storage_path: stagedOrder.storage_path || "",
+        sha256: String(stagedOrder.sha256 || "").trim().toLowerCase(),
+        file_size_bytes: Number(stagedOrder.file_size_bytes || 0)
+      };
+      if (!srcObj.source_id || !srcObj.sha256 || !srcObj.file_size_bytes) {
+        const info = await opsPost({ action: "get_order", document_id: stagedOrder.document_id });
+        const files = Array.isArray(info.files) ? info.files : [];
+        const canon = files.find((f) => f.is_canonical_copy) || files[0] || {};
+        srcObj = {
+          source_id: canon.source_id || srcObj.source_id,
+          storage_bucket: "wbhs-orders",
+          storage_path: canon.storage_path || srcObj.storage_path,
+          sha256: String(canon.sha256 || srcObj.sha256 || "").trim().toLowerCase(),
+          file_size_bytes: Number(canon.file_size_bytes || srcObj.file_size_bytes || 0)
+        };
+      }
       await apiPost(EP_PUBLISH, {
         action: "approve_and_publish",
         document_id: stagedOrder.document_id,
@@ -347,12 +366,12 @@
         approved_snapshot: {
           schema_version: 1,
           document_id: stagedOrder.document_id,
-          storage_path: stagedOrder.storage_path,
           memo_no: stagedOrder.memo_no,
           title_subject: stagedOrder.title_subject,
           issue_date: stagedOrder.issue_date,
           document_type: stagedOrder.document_type,
-          language: stagedOrder.language
+          language: stagedOrder.language,
+          source: srcObj
         }
       });
       let bellNote = "";
@@ -488,6 +507,11 @@
       }
 
       setStatus("circStatus", `Publishing ${memoNo} live…`);
+      const sourceSha = String(canon.sha256 || "").trim().toLowerCase();
+      const sourceSize = Number(canon.file_size_bytes || 0);
+      if (!canon.source_id || !sourceSha || !sourceSize) {
+        throw new Error("Canonical file is missing source_id, sha256, or file_size_bytes required for Snapshot v1 publish.");
+      }
       await apiPost(EP_PUBLISH, {
         action: "approve_and_publish",
         document_id: docId,
@@ -495,12 +519,18 @@
         approved_snapshot: {
           schema_version: 1,
           document_id: docId,
-          storage_path: canon.storage_path,
           memo_no: memoNo,
           title_subject: titleSubject,
           issue_date: issueDate,
           document_type: docType,
-          language: docLang
+          language: docLang,
+          source: {
+            source_id: canon.source_id,
+            storage_bucket: "wbhs-orders",
+            storage_path: canon.storage_path,
+            sha256: sourceSha,
+            file_size_bytes: sourceSize
+          }
         }
       });
 
