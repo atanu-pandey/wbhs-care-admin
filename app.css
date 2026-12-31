@@ -127,3 +127,15 @@ pre.ocr-box{background:#0f172a;color:#e2e8f0;border-radius:11px;padding:11px;fon
 .bnav button{border:0;background:transparent;color:#64748b;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:700;padding:4px 2px;cursor:pointer}
 .bnav button .ico{font-size:17px;line-height:1}
 .bnav button.active{color:var(--brand)}
+
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.err{background:var(--err-bg);color:var(--err)}
+.toolbar-row{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:9px}
+.toolbar-row select{padding:8px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:12.5px;background:#fff;color:var(--ink)}
+.editor-card{background:var(--brand-soft);border:1px solid var(--brand-border);border-radius:14px;padding:12px;margin:10px 0}
+.editor-card h3{margin:0 0 8px;color:var(--brand);font-size:14px}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--subtle);font-weight:700}
+.csv-diff{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.csv-diff div{background:#fff;border:1px solid var(--brand-border);border-radius:10px;padding:7px;text-align:center}
+.csv-diff b{display:block;font-size:16px;color:var(--brand)}
+.csv-diff span{font-size:10px;color:var(--subtle);font-weight:700}

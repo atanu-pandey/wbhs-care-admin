@@ -9,13 +9,13 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-  <link rel="stylesheet" href="/app.css?v=3" />
+  <link rel="stylesheet" href="/app.css?v=4" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"
           onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js'"></script>
 </head>
 <body class="is-auth-screen">
   <div id="offlineBanner" class="offline-banner hidden" role="status">
-    <span>⚠ Offline — uploads &amp; publishing are paused until back online.</span>
+    <span>⚠ Offline — uploads, edits &amp; publishing are paused until back online.</span>
   </div>
 
   <!-- Independent Admin Login Screen -->
@@ -82,7 +82,6 @@
     <main class="container">
       <!-- MINIMAL WORK-FIRST HOME (Zero heavy loadAll!) -->
       <section id="view-home" class="view active">
-        <!-- Lightweight 6-count summary bar (lazy, non-blocking, 45s cache) -->
         <div class="summary-bar" id="summaryBar">
           <div class="summary-head">
             <span id="summaryStatus">Summary</span>
@@ -98,7 +97,6 @@
           </div>
         </div>
 
-        <!-- 10 Simple Work-First Module Buttons -->
         <div class="work-list">
           <button type="button" class="work-btn primary" data-nav="upload" data-autopick="1">
             <span class="w-ico">⬆</span>
@@ -107,42 +105,42 @@
           </button>
           <button type="button" class="work-btn" data-nav="circulars">
             <span class="w-ico">📄</span>
-            <span class="w-txt"><b>2. Manage Circulars / Orders</b><small>Search, edit metadata, archive, retry OCR</small></span>
+            <span class="w-txt"><b>2. Manage Circulars / Orders</b><small>Search, archive, unpublish, retry OCR &amp; index</small></span>
             <span class="w-arr">›</span>
           </button>
           <button type="button" class="work-btn" data-nav="directory" data-dir="hospitals">
             <span class="w-ico">🏥</span>
-            <span class="w-txt"><b>3. Hospitals</b><small>Search &amp; manage empanelled HCOs</small></span>
+            <span class="w-txt"><b>3. Hospitals</b><small>Full CRUD, status &amp; search (1,109 live)</small></span>
             <span class="w-arr">›</span>
           </button>
           <button type="button" class="work-btn" data-nav="directory" data-dir="doctors">
             <span class="w-ico">🩺</span>
-            <span class="w-txt"><b>4. Doctors</b><small>Search doctors &amp; affiliations</small></span>
+            <span class="w-txt"><b>4. Doctors</b><small>Full CRUD, active toggle &amp; search (12,684 live)</small></span>
             <span class="w-arr">›</span>
           </button>
-          <button type="button" class="work-btn" data-nav="directory" data-dir="depts">
+          <button type="button" class="work-btn" data-nav="directory" data-dir="departments">
             <span class="w-ico">🗂</span>
-            <span class="w-txt"><b>5. Departments</b><small>Canonical department master</small></span>
+            <span class="w-txt"><b>5. Departments</b><small>Full CRUD &amp; active toggle (47 live)</small></span>
             <span class="w-arr">›</span>
           </button>
           <button type="button" class="work-btn" data-nav="corrections">
             <span class="w-ico">✅</span>
-            <span class="w-txt"><b>6. User Corrections</b><small>Pending queue · Approve / Reject</small></span>
+            <span class="w-txt"><b>6. User Corrections</b><small>Pending queue · Approve / Need Info / Reject</small></span>
             <span class="w-arr">›</span>
           </button>
           <button type="button" class="work-btn" data-nav="knowledge">
             <span class="w-ico">🧠</span>
-            <span class="w-txt"><b>7. Knowledge Base</b><small>Aty Knowledge &amp; quick chat test</small></span>
+            <span class="w-txt"><b>7. Knowledge Base &amp; Aty Test</b><small>Metadata CRUD, archive &amp; live answer test</small></span>
             <span class="w-arr">›</span>
           </button>
           <button type="button" class="work-btn" data-nav="notices">
             <span class="w-ico">🔔</span>
-            <span class="w-txt"><b>8. Forms &amp; Notices</b><small>Publish live Bell alerts &amp; notices</small></span>
+            <span class="w-txt"><b>8. Forms &amp; Notices</b><small>Manage Forms CRUD + publish live Bell alerts</small></span>
             <span class="w-arr">›</span>
           </button>
           <button type="button" class="work-btn" data-nav="advanced">
             <span class="w-ico">🛠</span>
-            <span class="w-txt"><b>9. Advanced Tools</b><small>CSV Import/Export, Activity Logs, OCR Jobs</small></span>
+            <span class="w-txt"><b>9. Advanced Tools</b><small>CSV Export/Import (dry-run), Activity Logs</small></span>
             <span class="w-arr">›</span>
           </button>
           <button type="button" class="work-btn" data-nav="settings">
@@ -153,7 +151,7 @@
         </div>
       </section>
 
-      <!-- 1. UPLOAD CIRCULAR (Zero manual UUID / Storage Path / Snapshot JSON) -->
+      <!-- 1. UPLOAD CIRCULAR -->
       <section id="view-upload" class="view">
         <div class="steps">
           <div class="step active" id="st-1">1. Upload</div>
@@ -254,21 +252,31 @@
         </div>
       </section>
 
-      <!-- 3/4/5. DIRECTORY (Hospitals / Doctors / Departments) -->
+      <!-- 3/4/5. DIRECTORY (Hospitals / Doctors / Departments CRUD via admin-catalog-ops v4) -->
       <section id="view-directory" class="view">
         <div class="card">
           <h2 id="dirTitle">Hospitals</h2>
           <div class="row-actions" style="margin:6px 0 10px">
             <button type="button" class="btn btn-primary btn-sm" data-dir-tab="hospitals">Hospitals</button>
             <button type="button" class="btn btn-outline btn-sm" data-dir-tab="doctors">Doctors</button>
-            <button type="button" class="btn btn-outline btn-sm" data-dir-tab="depts">Departments</button>
+            <button type="button" class="btn btn-outline btn-sm" data-dir-tab="departments">Departments</button>
           </div>
           <div class="search-bar">
-            <input id="dirSearch" type="search" placeholder="Search…" />
+            <input id="dirSearch" type="search" placeholder="Search name, code, district…" />
             <button type="button" id="dirSearchBtn" class="btn btn-primary btn-sm">Go</button>
           </div>
+          <div class="toolbar-row">
+            <select id="dirFilter"></select>
+            <button type="button" id="dirNewBtn" class="btn btn-ok btn-sm">+ Add New</button>
+          </div>
+          <div id="dirEditorHost"></div>
           <div id="dirStatus" class="status hidden"></div>
           <div id="dirList"></div>
+          <div class="pager hidden" id="dirPager">
+            <button type="button" id="dirPrevBtn" class="btn btn-outline btn-sm">← Prev</button>
+            <span id="dirPageInfo">—</span>
+            <button type="button" id="dirNextBtn" class="btn btn-outline btn-sm">Next →</button>
+          </div>
         </div>
       </section>
 
@@ -276,22 +284,42 @@
       <section id="view-corrections" class="view">
         <div class="card">
           <h2>User Corrections</h2>
-          <p class="muted">Wired to <code>admin-ops-v2</code> (immutable history in <code>human_review_intake_action_history</code>).</p>
+          <p class="muted">Wired to <code>admin-ops-v2</code> (immutable history recorded on every decision).</p>
           <div id="corrStatus" class="status">Loading pending corrections…</div>
           <div id="corrList"></div>
         </div>
       </section>
 
-      <!-- 7. KNOWLEDGE BASE -->
+      <!-- 7. KNOWLEDGE BASE & ATY TEST -->
       <section id="view-knowledge" class="view">
         <div class="card">
-          <h2>Knowledge Base &amp; Aty Test</h2>
+          <h2>Ask Aty Live Test</h2>
           <div class="field">
-            <label for="atyTestQ">Ask Aty Live Test</label>
+            <label for="atyTestQ">Question</label>
             <input id="atyTestQ" type="text" placeholder="e.g. WBHS cashless limit koto?" />
           </div>
           <button type="button" id="btnTestAty" class="btn btn-primary">Test Live Answer</button>
           <pre id="atyTestOut" class="ocr-box hidden"></pre>
+        </div>
+
+        <div class="card">
+          <h2>Knowledge Base Records</h2>
+          <p class="muted">Create/edit metadata or archive items. New items stay unpublished (<code>pending_verification</code>) — live publication remains behind the official evidence &amp; approval workflow.</p>
+          <div class="search-bar" style="margin-top:8px">
+            <input id="kbSearch" type="search" placeholder="Search knowledge title or question…" />
+            <button type="button" id="kbSearchBtn" class="btn btn-primary btn-sm">Go</button>
+          </div>
+          <div class="toolbar-row">
+            <button type="button" id="kbNewBtn" class="btn btn-ok btn-sm">+ Add Metadata Draft</button>
+          </div>
+          <div id="kbEditorHost"></div>
+          <div id="kbStatus" class="status hidden"></div>
+          <div id="kbList"></div>
+          <div class="pager hidden" id="kbPager">
+            <button type="button" id="kbPrevBtn" class="btn btn-outline btn-sm">← Prev</button>
+            <span id="kbPageInfo">—</span>
+            <button type="button" id="kbNextBtn" class="btn btn-outline btn-sm">Next →</button>
+          </div>
         </div>
       </section>
 
@@ -310,20 +338,72 @@
           <div class="field"><label for="updSumBn">Summary (BN)</label><textarea id="updSumBn" rows="2"></textarea></div>
           <button type="button" id="btnPublishNotice" class="btn btn-primary">Publish Alert</button>
         </div>
+
+        <div class="card">
+          <h2>Manage Forms</h2>
+          <div class="search-bar" style="margin-top:8px">
+            <input id="formsSearch" type="search" placeholder="Search form name or code…" />
+            <button type="button" id="formsSearchBtn" class="btn btn-primary btn-sm">Go</button>
+          </div>
+          <div class="toolbar-row">
+            <button type="button" id="formsNewBtn" class="btn btn-ok btn-sm">+ Add Form</button>
+          </div>
+          <div id="formsEditorHost"></div>
+          <div id="formsStatus" class="status hidden"></div>
+          <div id="formsList"></div>
+        </div>
+
         <div class="card">
           <h3>Recent Live Notices</h3>
           <div id="noticeList"></div>
         </div>
       </section>
 
-      <!-- 9. ADVANCED TOOLS -->
+      <!-- 9. ADVANCED TOOLS (CSV Export/Import + Activity Logs) -->
       <section id="view-advanced" class="view">
         <div class="card">
-          <h2>Advanced Tools</h2>
-          <p class="muted">Wired to backend P0/P1 endpoints once deployed on Supabase.</p>
+          <h2>CSV Export</h2>
+          <p class="muted">Download full live snapshot CSVs directly from <code>admin-catalog-ops</code>.</p>
           <div class="row-actions" style="margin-top:10px">
-            <button type="button" class="btn btn-outline btn-sm" id="btnLoadLogs">Activity Logs</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btnCsvExportHosp">Export Hospitals CSV</button>
+            <button type="button" class="btn btn-outline btn-sm" data-csv-export="hospitals">Export Hospitals CSV</button>
+            <button type="button" class="btn btn-outline btn-sm" data-csv-export="doctors">Export Doctors CSV</button>
+            <button type="button" class="btn btn-outline btn-sm" data-csv-export="departments">Export Departments CSV</button>
+          </div>
+          <div id="csvExpStatus" class="status hidden"></div>
+        </div>
+
+        <div class="card">
+          <h2>CSV Import (Dry-Run First)</h2>
+          <p class="muted">Max 5,000 rows per transaction. Validation runs with zero writes — Commit activates only when errors = 0.</p>
+          <div class="field" style="margin-top:8px">
+            <label for="csvImpRes">Target Resource</label>
+            <select id="csvImpRes">
+              <option value="hospitals">Hospitals</option>
+              <option value="doctors">Doctors</option>
+              <option value="departments">Departments</option>
+            </select>
+          </div>
+          <label class="dropzone" for="csvImpFile" style="padding:12px">
+            <b id="csvImpFileLabel">Tap to select .CSV file (optional)</b>
+            <span>Or paste CSV text below</span>
+            <input id="csvImpFile" type="file" accept=".csv,text/csv" />
+          </label>
+          <div class="field">
+            <label for="csvImpText">CSV Content</label>
+            <textarea id="csvImpText" rows="5" placeholder="Paste CSV header + rows here…"></textarea>
+          </div>
+          <div class="row-actions">
+            <button type="button" id="btnCsvValidate" class="btn btn-outline btn-sm">1. Validate (Dry-Run)</button>
+            <button type="button" id="btnCsvCommit" class="btn btn-ok btn-sm" disabled>2. Commit Import</button>
+          </div>
+          <div id="csvImpStatus" class="status hidden"></div>
+          <div id="csvImpOut"></div>
+        </div>
+
+        <div class="card">
+          <h2>Activity Logs</h2>
+          <div class="row-actions" style="margin-top:8px">
+            <button type="button" class="btn btn-outline btn-sm" id="btnLoadLogs">Load Recent Activity Logs</button>
           </div>
           <div id="advStatus" class="status hidden"></div>
           <div id="advOut" style="margin-top:8px"></div>
@@ -336,6 +416,7 @@
           <h2>Settings &amp; Session</h2>
           <div class="kv"><span>Signed in as</span><b id="setEmail">—</b></div>
           <div class="kv"><span>App Mode</span><b id="setPwaMode">Browser</b></div>
+          <div class="kv"><span>PWA Version</span><b>v4 (admin-catalog-ops v4)</b></div>
           <div class="kv"><span>Last Module</span><b id="setLastMod">Home</b></div>
           <div class="row-actions" style="margin-top:14px">
             <button type="button" id="btnInstallSet" class="btn btn-outline hidden">Install Admin App</button>
@@ -350,10 +431,10 @@
       <button type="button" data-nav="upload"><span class="ico">⬆</span><span>Upload</span></button>
       <button type="button" data-nav="circulars"><span class="ico">📄</span><span>Orders</span></button>
       <button type="button" data-nav="directory"><span class="ico">🏥</span><span>Dir</span></button>
-      <button type="button" data-nav="settings"><span class="ico">⚙</span><span>More</span></button>
+      <button type="button" data-nav="advanced"><span class="ico">🛠</span><span>Tools</span></button>
     </nav>
   </div>
 
-  <script src="/app.js?v=3"></script>
+  <script src="/app.js?v=4"></script>
 </body>
 </html>

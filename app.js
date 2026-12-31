@@ -1,6 +1,12 @@
-/* WBHS Care Admin PWA v2 - Work-First, Minimal & Fast
+/* WBHS Care Admin PWA v4 - Full Catalog CRUD + CSV Import/Export + Ops v2
  * Zero loadAll() at login. Non-blocking 6-count summary with 45s TTL cache.
  * Zero service-role keys. Role-verified via Supabase Auth (app_metadata.role === "admin").
+ * Endpoints:
+ *   - admin-dashboard-summary v1
+ *   - admin-ops-v2 v2
+ *   - admin-publish-order v3
+ *   - admin-catalog-ops v4
+ *   - aty-chat v168
  */
 (() => {
   "use strict";
@@ -8,21 +14,26 @@
   const SUPABASE_URL = "https://hvlrclvfqyvsksurnnur.supabase.co";
   const PUBLISHABLE_KEY = "sb_publishable_jqm-5umQuCeex6qe_kF-vg_p3wvmISh";
   const EP_SUMMARY = `${SUPABASE_URL}/functions/v1/admin-dashboard-summary`;
-  const EP_ADMIN = `${SUPABASE_URL}/functions/v1/wbhs-admin-api`;
   const EP_OPS = `${SUPABASE_URL}/functions/v1/admin-ops-v2`;
+  const EP_CATALOG = `${SUPABASE_URL}/functions/v1/admin-catalog-ops`;
   const EP_PUBLISH = `${SUPABASE_URL}/functions/v1/admin-publish-order`;
-  const EP_ORDERS = `${SUPABASE_URL}/functions/v1/aty-orders`;
-  const EP_DIR = `${SUPABASE_URL}/functions/v1/public-directory-preview`;
   const EP_CHAT = `${SUPABASE_URL}/functions/v1/aty-chat`;
 
-  const SUMMARY_CACHE_KEY = "wbhs_admin_summary_v2";
+  const SUMMARY_CACHE_KEY = "wbhs_admin_summary_v4";
   const SUMMARY_TTL_MS = 45000;
-  const LAST_MOD_KEY = "wbhs_admin_last_view_v2";
+  const LAST_MOD_KEY = "wbhs_admin_last_view_v4";
+  const PAGE_SIZE = 25;
 
   let sb = null;
   let deferredInstall = null;
   let currentDirTab = "hospitals";
+  let dirOffset = 0;
+  let dirRowsCache = [];
+  let kbOffset = 0;
+  let kbRowsCache = [];
+  let formsRowsCache = [];
   let stagedOrder = null;
+  let csvValidatedSignature = "";
 
   const $ = (id) => document.getElementById(id);
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -47,7 +58,7 @@
   }
   function requireOnline(statusId) {
     if (!navigator.onLine) {
-      setStatus(statusId, "Offline — uploads & publishing paused until internet returns.", "warn");
+      setStatus(statusId, "Offline — uploads, edits & publishing paused until internet returns.", "warn");
       return false;
     }
     return true;
@@ -62,16 +73,34 @@
     return tok;
   }
 
-  async function opsPost(body) {
+  async function apiPost(endpoint, body) {
     const tok = await getToken();
-    const res = await fetch(EP_OPS, {
+    const res = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${tok}`, apikey: PUBLISHABLE_KEY },
       body: JSON.stringify(body)
     });
     const out = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(out?.error?.message || out?.error || `HTTP ${res.status}`);
+    if (!res.ok) {
+      const msg = out?.error?.message || out?.error || (Array.isArray(out?.errors) ? `${out.errors.length} validation error(s)` : `HTTP ${res.status}`);
+      const err = new Error(msg);
+      err.payload = out;
+      err.status = res.status;
+      throw err;
+    }
     return out;
+  }
+  const opsPost = (body) => apiPost(EP_OPS, body);
+  const catalogPost = (body) => apiPost(EP_CATALOG, body);
+
+  function recordIdOf(resource, r) {
+    if (!r) return "";
+    if (resource === "hospitals") return r.id || r.hospital_id || r.hco_code || "";
+    if (resource === "doctors") return r.id || r.doctor_id || "";
+    if (resource === "departments") return r.department_id || r.id || "";
+    if (resource === "forms") return r.id || r.form_id || "";
+    if (resource === "knowledge") return r.id || r.knowledge_item_id || "";
+    return r.id || "";
   }
 
   function applySummaryCounts(data, labelText) {
@@ -119,8 +148,7 @@
       sessionStorage.setItem(SUMMARY_CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
       applySummaryCounts(data, "Summary (live)");
     } catch (_) {
-      // Non-blocking fallback: do NOT stall the workspace if summary endpoint is pending deployment
-      $("summaryStatus").textContent = "Summary API pending";
+      $("summaryStatus").textContent = "Summary unavailable";
       ["cntHosp", "cntDoc", "cntDept", "cntForms", "cntKb", "cntCorr"].forEach((id) => {
         const el = $(id);
         if (el) el.classList.remove("skel");
@@ -136,15 +164,25 @@
       $("setLastMod").textContent = viewName;
     } catch (_) {}
 
-    // Lazy-load ONLY the requested module (zero loadAll!)
     if (viewName === "circulars") loadCirculars();
     if (viewName === "directory") {
-      if (dirTab) currentDirTab = dirTab;
+      if (dirTab) currentDirTab = dirTab === "depts" ? "departments" : dirTab;
+      dirOffset = 0;
+      $("dirEditorHost").innerHTML = "";
       syncDirTabs();
       loadDirectory();
     }
     if (viewName === "corrections") loadCorrections();
-    if (viewName === "notices") loadNotices();
+    if (viewName === "knowledge") {
+      kbOffset = 0;
+      $("kbEditorHost").innerHTML = "";
+      loadKnowledge();
+    }
+    if (viewName === "notices") {
+      $("formsEditorHost").innerHTML = "";
+      loadForms();
+      loadNotices();
+    }
     if (viewName === "upload" && autoPickPdf && navigator.onLine) {
       setTimeout(() => { try { $("pdfInput").click(); } catch (_) {} }, 120);
     }
@@ -152,11 +190,19 @@
   }
 
   function syncDirTabs() {
-    const labels = { hospitals: "Hospitals", doctors: "Doctors", depts: "Departments" };
+    const labels = { hospitals: "Hospitals", doctors: "Doctors", departments: "Departments" };
     $("dirTitle").textContent = labels[currentDirTab] || "Directory";
     document.querySelectorAll("[data-dir-tab]").forEach((b) => {
       b.className = `btn btn-sm ${b.dataset.dirTab === currentDirTab ? "btn-primary" : "btn-outline"}`;
     });
+    const sel = $("dirFilter");
+    if (currentDirTab === "hospitals") {
+      sel.innerHTML = `<option value="">All Statuses</option><option value="published">published</option><option value="verified">verified</option><option value="draft">draft</option><option value="inactive">inactive</option>`;
+    } else if (currentDirTab === "doctors") {
+      sel.innerHTML = `<option value="">All Statuses</option><option value="verified">verified</option><option value="pending">pending</option><option value="unavailable">unavailable</option><option value="conflict">conflict</option>`;
+    } else {
+      sel.innerHTML = `<option value="">All Departments</option><option value="true">Active only</option><option value="false">Inactive only</option>`;
+    }
   }
 
   function showAuthState(session) {
@@ -177,11 +223,10 @@
     $("setEmail").textContent = session.user.email || "Admin";
     $("setPwaMode").textContent = (window.matchMedia?.("(display-mode: standalone)")?.matches) ? "Installed PWA" : "Browser";
     try { $("setLastMod").textContent = localStorage.getItem(LAST_MOD_KEY) || "home"; } catch (_) {}
-    // Render workspace immediately, fetch tiny 6-count summary in background
     loadSummary(false);
   }
 
-  /* ---------- Circular Upload (admin-publish-order v3 compatible) ---------- */
+  /* ---------- 1. Circular Upload (admin-publish-order v3) ---------- */
   function setStepper(n) {
     for (let i = 1; i <= 4; i++) {
       const el = $(`st-${i}`);
@@ -254,14 +299,7 @@
     const btn = $("btnVerifyOrder"); btn.disabled = true;
     setStatus("verifyStatus", "Verifying stored PDF hash & pages…");
     try {
-      const tok = await getToken();
-      const res = await fetch(EP_PUBLISH, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${tok}`, apikey: PUBLISHABLE_KEY },
-        body: JSON.stringify({ action: "verify", document_id: stagedOrder.document_id, storage_path: stagedOrder.storage_path, verification_note: $("verifyNote").value.trim() || "Visually verified." })
-      });
-      const out = await res.json().catch(() => ({}));
-      if (!res.ok || !out.ok) throw new Error(out?.error?.message || out?.error || `HTTP ${res.status}`);
+      await apiPost(EP_PUBLISH, { action: "verify", document_id: stagedOrder.document_id, storage_path: stagedOrder.storage_path, verification_note: $("verifyNote").value.trim() || "Visually verified." });
       $("publishSummaryKv").innerHTML = `
         <div class="kv"><span>Memo No.</span><b>${esc(stagedOrder.memo_no)}</b></div>
         <div class="kv"><span>Subject</span><b>${esc(stagedOrder.title_subject)}</b></div>
@@ -281,28 +319,21 @@
     const btn = $("btnPublishOrder"); btn.disabled = true;
     setStatus("publishStatus", "Publishing atomically…");
     try {
-      const tok = await getToken();
-      const res = await fetch(EP_PUBLISH, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${tok}`, apikey: PUBLISHABLE_KEY },
-        body: JSON.stringify({
-          action: "approve_and_publish",
+      await apiPost(EP_PUBLISH, {
+        action: "approve_and_publish",
+        document_id: stagedOrder.document_id,
+        approval_note: note,
+        approved_snapshot: {
+          schema_version: 1,
           document_id: stagedOrder.document_id,
-          approval_note: note,
-          approved_snapshot: {
-            schema_version: 1,
-            document_id: stagedOrder.document_id,
-            storage_path: stagedOrder.storage_path,
-            memo_no: stagedOrder.memo_no,
-            title_subject: stagedOrder.title_subject,
-            issue_date: stagedOrder.issue_date,
-            document_type: stagedOrder.document_type,
-            language: stagedOrder.language
-          }
-        })
+          storage_path: stagedOrder.storage_path,
+          memo_no: stagedOrder.memo_no,
+          title_subject: stagedOrder.title_subject,
+          issue_date: stagedOrder.issue_date,
+          document_type: stagedOrder.document_type,
+          language: stagedOrder.language
+        }
       });
-      const out = await res.json().catch(() => ({}));
-      if (!res.ok || !out.ok) throw new Error(out?.error?.message || out?.error || `HTTP ${res.status}`);
       setStatus("publishStatus", `Published live! Memo ${stagedOrder.memo_no} active.`, "ok");
       btn.textContent = "Published ✅";
       sessionStorage.removeItem(SUMMARY_CACHE_KEY);
@@ -312,7 +343,7 @@
     }
   }
 
-  /* ---------- Lazy Modules ---------- */
+  /* ---------- 2. Manage Circulars (admin-ops-v2 v2) ---------- */
   async function loadCirculars() {
     const q = $("circSearch").value.trim();
     setStatus("circStatus", "Loading circulars via admin-ops-v2…");
@@ -320,7 +351,7 @@
       const payload = { action: "list_orders", limit: 25, offset: 0 };
       if (q) payload.search = q;
       const out = await opsPost(payload);
-      const rows = Array.isArray(out.data) ? out.data : (Array.isArray(out.orders) ? out.orders : []);
+      const rows = Array.isArray(out.data) ? out.data : [];
       hideEl("circStatus");
       $("circList").innerHTML = rows.length ? rows.map((o) => {
         const docId = o.document_id || o.id || "";
@@ -351,8 +382,8 @@
     setStatus("circStatus", "Checking processing & job status…");
     try {
       const out = await opsPost({ action: "get_order_processing_status", document_id: docId });
-      const jobs = Array.isArray(out.jobs) ? out.jobs : (out.job ? [out.job] : []);
-      const summary = jobs.length ? jobs.map((j) => `${j.job_type}:${j.status} (${j.attempts || 0}/${j.max_attempts || 3})`).join(" · ") : JSON.stringify(out).slice(0, 180);
+      const jobs = Array.isArray(out.data) ? out.data : (Array.isArray(out.jobs) ? out.jobs : []);
+      const summary = jobs.length ? jobs.map((j) => `${j.job_type}:${j.status} (${j.attempts || 0}/${j.max_attempts || 3})`).join(" · ") : "No background jobs yet.";
       setStatus("circStatus", `Job Status → ${summary}`, "ok");
     } catch (err) { setStatus("circStatus", `Status error: ${err.message || err}`, "err"); }
   };
@@ -382,34 +413,195 @@
     } catch (err) { setStatus("circStatus", `${action} failed: ${err.message || err}`, "err"); }
   };
 
-  async function loadDirectory() {
-    const q = $("dirSearch").value.trim();
-    setStatus("dirStatus", `Loading ${currentDirTab}…`);
-    try {
-      if (currentDirTab === "depts") {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_wbhs_departments_with_counts`, { method: "POST", headers: { "Content-Type": "application/json", apikey: PUBLISHABLE_KEY }, body: "{}" });
-        let rows = await res.json().catch(() => []);
-        if (q) rows = rows.filter((d) => String(d.name_en || d.name || "").toLowerCase().includes(q.toLowerCase()));
-        hideEl("dirStatus");
-        $("dirList").innerHTML = rows.slice(0, 60).map((d) => `<div class="list-item"><div class="list-item-head"><b>${esc(d.name_en || d.name)}</b><span class="badge ok">${esc(d.doctor_count ?? d.count ?? 0)} docs</span></div></div>`).join("") || '<div class="muted">No matches.</div>';
-        return;
-      }
-      const url = new URL(EP_DIR);
-      url.searchParams.set("action", currentDirTab === "doctors" ? "doctors" : "hospitals");
-      url.searchParams.set("limit", "25");
-      if (q) url.searchParams.set("q", q);
-      const res = await fetch(url.toString(), { headers: { apikey: PUBLISHABLE_KEY } });
-      const out = await res.json().catch(() => ({}));
-      const rows = Array.isArray(out.data) ? out.data : [];
-      hideEl("dirStatus");
-      $("dirList").innerHTML = rows.map((r) => `
-        <div class="list-item">
-          <div class="list-item-head"><b>${esc(r.name_en || r.full_name || r.doctor_name || "Record")}</b><span class="badge">${esc(r.hco_code || r.district_location || r.department_name || "")}</span></div>
-          <div class="muted">${esc(r.address || r.qualification_designation || r.district_location || "")}</div>
-        </div>`).join("") || '<div class="muted">No matches.</div>';
-    } catch (err) { setStatus("dirStatus", `Failed: ${err.message || err}`, "err"); }
+  /* ---------- Generic Catalog Editor Builder (admin-catalog-ops v4) ---------- */
+  const FIELD_SCHEMAS = {
+    hospitals: [
+      { key: "hco_code", label: "HCO Code *", placeholder: "e.g. HCO-001" },
+      { key: "name_en", label: "Hospital Name (EN) *", placeholder: "Full empanelled name" },
+      { key: "district_location", label: "District / Location", placeholder: "e.g. Kolkata" },
+      { key: "address", label: "Address", type: "textarea" },
+      { key: "phone_number", label: "Phone" }
+    ],
+    doctors: [
+      { key: "name_en", label: "Doctor Name *", placeholder: "Full name" },
+      { key: "qualification_designation", label: "Qualification / Designation", placeholder: "e.g. MD, MS" },
+      { key: "registration_number", label: "Registration No." },
+      { key: "department_name", label: "Department" }
+    ],
+    departments: [
+      { key: "name_en", label: "Department Name (EN) *", placeholder: "e.g. Cardiology" },
+      { key: "name_bn", label: "Department Name (BN)", placeholder: "e.g. কার্ডিওলজি" },
+      { key: "icon", label: "Icon / Emoji", placeholder: "e.g. heart" }
+    ],
+    forms: [
+      { key: "form_code", label: "Form Code", placeholder: "e.g. Form-D" },
+      { key: "title_en", label: "Form Title (EN) *" },
+      { key: "title_bn", label: "Form Title (BN)" },
+      { key: "file_url", label: "PDF URL" }
+    ],
+    knowledge: [
+      { key: "title_en", label: "Title (EN) *" },
+      { key: "question_en", label: "Question (EN)", type: "textarea" },
+      { key: "answer_en", label: "Draft Answer (EN)", type: "textarea" },
+      { key: "category", label: "Category" }
+    ]
+  };
+
+  function openCatalogEditor(hostId, resource, existing, onSaved) {
+    const host = $(hostId);
+    if (!host) return;
+    const fields = FIELD_SCHEMAS[resource] || [];
+    const id = existing ? recordIdOf(resource, existing) : "";
+    const isNew = !id;
+    host.innerHTML = `<div class="editor-card">
+      <h3>${isNew ? `Add New ${resource}` : `Edit ${resource}`}</h3>
+      ${isNew ? `<p class="muted" style="margin-bottom:8px;font-size:11.5px">${
+        resource === "hospitals" ? "New hospitals start as draft." :
+        resource === "doctors" ? "New doctors start as pending." :
+        resource === "forms" ? "New forms start as unpublished." :
+        resource === "knowledge" ? "New knowledge items start unpublished (pending_verification)." : "Will be saved with audit log."
+      }</p>` : ""}
+      <form id="catEdForm">
+        ${fields.map((f) => {
+          const val = existing ? (existing[f.key] ?? "") : "";
+          if (f.type === "textarea") {
+            return `<div class="field"><label>${esc(f.label)}</label><textarea data-ck="${esc(f.key)}" rows="2" placeholder="${esc(f.placeholder || "")}">${esc(val)}</textarea></div>`;
+          }
+          return `<div class="field"><label>${esc(f.label)}</label><input data-ck="${esc(f.key)}" type="text" value="${esc(val)}" placeholder="${esc(f.placeholder || "")}" /></div>`;
+        }).join("")}
+        <div class="row-actions">
+          <button type="submit" class="btn btn-primary btn-sm" id="catEdSave">${isNew ? "Create Record" : "Save Changes"}</button>
+          <button type="button" class="btn btn-outline btn-sm" id="catEdCancel">Cancel</button>
+        </div>
+      </form>
+      <div id="catEdStatus" class="status hidden"></div>
+    </div>`;
+
+    $("catEdCancel").onclick = () => { host.innerHTML = ""; };
+    $("catEdForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!requireOnline("catEdStatus")) return;
+      const rec = {};
+      host.querySelectorAll("[data-ck]").forEach((el) => {
+        const v = el.value.trim();
+        if (v !== "") rec[el.dataset.ck] = v;
+      });
+      if (!Object.keys(rec).length) return setStatus("catEdStatus", "Enter at least one field.", "err");
+      const btn = $("catEdSave"); btn.disabled = true;
+      setStatus("catEdStatus", isNew ? "Creating record…" : "Saving changes…");
+      try {
+        if (isNew) {
+          if (resource === "hospitals") rec.record_status = "draft";
+          await catalogPost({ action: "create_record", resource, record: rec });
+        } else {
+          await catalogPost({ action: "update_record", resource, id, record: rec });
+        }
+        sessionStorage.removeItem(SUMMARY_CACHE_KEY);
+        host.innerHTML = "";
+        onSaved(isNew ? "Created successfully (audit logged)." : "Updated successfully (audit logged).");
+      } catch (err) {
+        setStatus("catEdStatus", `Save failed: ${err.message || err}`, "err");
+      } finally { btn.disabled = false; }
+    };
   }
 
+  /* ---------- 3/4/5. Directory CRUD (admin-catalog-ops v4) ---------- */
+  async function loadDirectory() {
+    const q = $("dirSearch").value.trim();
+    const fv = $("dirFilter").value;
+    const filters = {};
+    if (fv) {
+      if (currentDirTab === "hospitals") filters.record_status = fv;
+      else if (currentDirTab === "doctors") filters.registration_review_status = fv;
+      else if (currentDirTab === "departments") filters.is_active = fv === "true";
+    }
+    setStatus("dirStatus", `Loading ${currentDirTab}…`);
+    try {
+      const payload = { action: "list_records", resource: currentDirTab, limit: PAGE_SIZE, offset: dirOffset };
+      if (q) payload.search = q;
+      if (Object.keys(filters).length) payload.filters = filters;
+      const out = await catalogPost(payload);
+      const rows = Array.isArray(out.data) ? out.data : [];
+      const total = typeof out.count === "number" ? out.count : rows.length;
+      dirRowsCache = rows;
+      hideEl("dirStatus");
+      $("dirList").innerHTML = rows.length ? rows.map((r, idx) => {
+        const id = recordIdOf(currentDirTab, r);
+        const title = r.name_en || r.full_name || r.doctor_name || id || "Record";
+        let st = "";
+        let badgeCls = "badge";
+        if (currentDirTab === "hospitals") {
+          st = r.record_status || "draft";
+          badgeCls = st === "published" ? "badge ok" : st === "inactive" ? "badge err" : "badge warn";
+        } else if (currentDirTab === "doctors") {
+          st = r.registration_review_status || "pending";
+          badgeCls = st === "verified" ? "badge ok" : st === "unavailable" ? "badge err" : "badge warn";
+        } else {
+          st = r.is_active ? "active" : "inactive";
+          badgeCls = r.is_active ? "badge ok" : "badge err";
+        }
+        const sub = [r.hco_code, r.district_location, r.qualification_designation, r.name_bn].filter(Boolean).join(" · ");
+        return `<div class="list-item">
+          <div class="list-item-head">
+            <b>${esc(title)}</b>
+            <span class="${badgeCls}">${esc(st)}</span>
+          </div>
+          ${sub ? `<div class="muted">${esc(sub)}</div>` : ""}
+          <div class="row-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.__dirEdit(${idx})">Edit</button>
+            ${currentDirTab === "hospitals" ? `
+              <button type="button" class="btn btn-outline btn-sm" onclick="window.__catStatus('hospitals','${esc(id)}','published')">Publish</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="window.__catStatus('hospitals','${esc(id)}','draft')">Draft</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="window.__catStatus('hospitals','${esc(id)}','inactive')">Inactive</button>
+            ` : currentDirTab === "doctors" ? `
+              <button type="button" class="btn btn-ok btn-sm" onclick="window.__catStatus('doctors','${esc(id)}','active')">Active</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="window.__catStatus('doctors','${esc(id)}','inactive')">Inactive</button>
+            ` : `
+              <button type="button" class="btn btn-ok btn-sm" onclick="window.__catStatus('departments','${esc(id)}','${r.is_active ? "inactive" : "active"}')">${r.is_active ? "Set Inactive" : "Set Active"}</button>
+            `}
+          </div>
+        </div>`;
+      }).join("") : '<div class="muted">No matching records found.</div>';
+
+      const pager = $("dirPager");
+      if (total > PAGE_SIZE) {
+        pager.classList.remove("hidden");
+        const from = dirOffset + 1, to = Math.min(dirOffset + rows.length, total);
+        $("dirPageInfo").textContent = `${from}–${to} of ${total.toLocaleString("en-IN")}`;
+        $("dirPrevBtn").disabled = dirOffset <= 0;
+        $("dirNextBtn").disabled = out.next_offset == null || dirOffset + PAGE_SIZE >= total;
+      } else pager.classList.add("hidden");
+    } catch (err) {
+      setStatus("dirStatus", `Could not load ${currentDirTab}: ${err.message || err}`, "err");
+    }
+  }
+
+  window.__dirEdit = (idx) => {
+    const r = dirRowsCache[idx];
+    if (!r) return;
+    openCatalogEditor("dirEditorHost", currentDirTab, r, (msg) => { setStatus("dirStatus", msg, "ok"); loadDirectory(); });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  window.__catStatus = async (resource, id, status) => {
+    if (!id) return;
+    const statusTarget = resource === "forms" ? "formsStatus" : resource === "knowledge" ? "kbStatus" : "dirStatus";
+    if (!requireOnline(statusTarget)) return;
+    if (!confirm(`Change ${resource} status to "${status}"?`)) return;
+    setStatus(statusTarget, `Updating status → ${status}…`);
+    try {
+      await catalogPost({ action: "set_status", resource, id, status });
+      sessionStorage.removeItem(SUMMARY_CACHE_KEY);
+      setStatus(statusTarget, `Status updated to "${status}" (audit logged).`, "ok");
+      if (resource === "forms") loadForms();
+      else if (resource === "knowledge") loadKnowledge();
+      else loadDirectory();
+    } catch (err) {
+      setStatus(statusTarget, `Status error: ${err.message || err}`, "err");
+    }
+  };
+
+  /* ---------- 6. User Corrections (admin-ops-v2 v2) ---------- */
   async function loadCorrections() {
     setStatus("corrStatus", "Loading corrections via admin-ops-v2…");
     try {
@@ -458,6 +650,93 @@
     } catch (err) { setStatus("corrStatus", `Failed: ${err.message || err}`, "err"); }
   };
 
+  /* ---------- 7. Knowledge Base & Aty Test ---------- */
+  async function handleTestAty() {
+    const q = $("atyTestQ").value.trim(); if (!q) return;
+    const el = $("atyTestOut"); el.textContent = "Testing…"; showEl("atyTestOut");
+    try {
+      const j = await apiPost(EP_CHAT, { message: q, language: "auto" });
+      el.textContent = j.answer || j.reply || JSON.stringify(j, null, 2);
+    } catch (err) { el.textContent = `Error: ${err.message || err}`; }
+  }
+
+  async function loadKnowledge() {
+    const q = $("kbSearch").value.trim();
+    setStatus("kbStatus", "Loading knowledge records…");
+    try {
+      const payload = { action: "list_records", resource: "knowledge", limit: PAGE_SIZE, offset: kbOffset };
+      if (q) payload.search = q;
+      const out = await catalogPost(payload);
+      const rows = Array.isArray(out.data) ? out.data : [];
+      const total = typeof out.count === "number" ? out.count : rows.length;
+      kbRowsCache = rows;
+      hideEl("kbStatus");
+      $("kbList").innerHTML = rows.length ? rows.map((k, idx) => {
+        const id = recordIdOf("knowledge", k);
+        const st = k.status || (k.is_published ? "published" : "unpublished");
+        return `<div class="list-item">
+          <div class="list-item-head">
+            <b>${esc(k.title_en || k.question_en || id || "Knowledge Item")}</b>
+            <span class="badge ${st === "published" ? "ok" : "warn"}">${esc(st)}</span>
+          </div>
+          <div class="muted">${esc((k.answer_en || k.question_en || "").slice(0, 140))}</div>
+          <div class="row-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.__kbEdit(${idx})">Edit Meta</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="window.__catStatus('knowledge','${esc(id)}','archived')">Archive</button>
+          </div>
+        </div>`;
+      }).join("") : '<div class="muted">No matching knowledge items.</div>';
+
+      const pager = $("kbPager");
+      if (total > PAGE_SIZE) {
+        pager.classList.remove("hidden");
+        $("kbPageInfo").textContent = `${kbOffset + 1}–${Math.min(kbOffset + rows.length, total)} of ${total}`;
+        $("kbPrevBtn").disabled = kbOffset <= 0;
+        $("kbNextBtn").disabled = out.next_offset == null || kbOffset + PAGE_SIZE >= total;
+      } else pager.classList.add("hidden");
+    } catch (err) { setStatus("kbStatus", `Failed: ${err.message || err}`, "err"); }
+  }
+  window.__kbEdit = (idx) => {
+    const r = kbRowsCache[idx];
+    if (!r) return;
+    openCatalogEditor("kbEditorHost", "knowledge", r, (msg) => { setStatus("kbStatus", msg, "ok"); loadKnowledge(); });
+  };
+
+  /* ---------- 8. Forms CRUD + Bell Notices ---------- */
+  async function loadForms() {
+    const q = $("formsSearch").value.trim();
+    setStatus("formsStatus", "Loading forms…");
+    try {
+      const payload = { action: "list_records", resource: "forms", limit: 50, offset: 0 };
+      if (q) payload.search = q;
+      const out = await catalogPost(payload);
+      const rows = Array.isArray(out.data) ? out.data : [];
+      formsRowsCache = rows;
+      hideEl("formsStatus");
+      $("formsList").innerHTML = rows.length ? rows.map((f, idx) => {
+        const id = recordIdOf("forms", f);
+        const pub = !!f.is_published;
+        return `<div class="list-item">
+          <div class="list-item-head">
+            <b>${esc(f.title_en || f.form_code || id || "Form")}</b>
+            <span class="badge ${pub ? "ok" : "warn"}">${pub ? "published" : "unpublished"}</span>
+          </div>
+          ${f.form_code ? `<div class="muted">${esc(f.form_code)}</div>` : ""}
+          <div class="row-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.__formEdit(${idx})">Edit</button>
+            <button type="button" class="btn btn-ok btn-sm" onclick="window.__catStatus('forms','${esc(id)}','${pub ? "unpublished" : "published"}')">${pub ? "Unpublish" : "Publish"}</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="window.__catStatus('forms','${esc(id)}','archived')">Archive</button>
+          </div>
+        </div>`;
+      }).join("") : '<div class="muted">No matching forms.</div>';
+    } catch (err) { setStatus("formsStatus", `Failed: ${err.message || err}`, "err"); }
+  }
+  window.__formEdit = (idx) => {
+    const r = formsRowsCache[idx];
+    if (!r) return;
+    openCatalogEditor("formsEditorHost", "forms", r, (msg) => { setStatus("formsStatus", msg, "ok"); loadForms(); });
+  };
+
   async function loadNotices() {
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/wbhs_updates?is_published=eq.true&order=created_at.desc&limit=15`, { headers: { apikey: PUBLISHABLE_KEY } });
@@ -488,17 +767,101 @@
     finally { btn.disabled = false; }
   }
 
-  async function handleTestAty() {
-    const q = $("atyTestQ").value.trim(); if (!q) return;
-    const el = $("atyTestOut"); el.textContent = "Testing…"; showEl("atyTestOut");
+  /* ---------- 9. CSV Export / Import (admin-catalog-ops v4) ---------- */
+  async function handleCsvExport(resource) {
+    if (!requireOnline("csvExpStatus")) return;
+    setStatus("csvExpStatus", `Exporting ${resource} CSV…`);
     try {
       const tok = await getToken();
-      const res = await fetch(EP_CHAT, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${tok}`, apikey: PUBLISHABLE_KEY }, body: JSON.stringify({ message: q, language: "auto" }) });
-      const j = await res.json().catch(() => ({}));
-      el.textContent = j.answer || j.reply || JSON.stringify(j, null, 2);
-    } catch (err) { el.textContent = `Error: ${err.message || err}`; }
+      const res = await fetch(EP_CATALOG, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${tok}`, apikey: PUBLISHABLE_KEY },
+        body: JSON.stringify({ action: "csv_export", resource })
+      });
+      if (!res.ok) {
+        const errObj = await res.json().catch(() => ({}));
+        throw new Error(errObj?.error?.message || errObj?.error || `HTTP ${res.status}`);
+      }
+      const rowCount = res.headers.get("X-Export-Row-Count") || "";
+      const blob = await res.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `wbhs_${resource}_export.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      setStatus("csvExpStatus", `Downloaded wbhs_${resource}_export.csv${rowCount ? ` (${rowCount} rows)` : ""}.`, "ok");
+    } catch (err) {
+      setStatus("csvExpStatus", `CSV export failed: ${err.message || err}`, "err");
+    }
   }
 
+  function invalidateCsvCommit() {
+    csvValidatedSignature = "";
+    $("btnCsvCommit").disabled = true;
+  }
+
+  async function handleCsvValidate() {
+    if (!requireOnline("csvImpStatus")) return;
+    const resource = $("csvImpRes").value;
+    const csv_text = $("csvImpText").value.trim();
+    if (!csv_text) return setStatus("csvImpStatus", "Paste CSV text or select a .csv file first.", "err");
+    invalidateCsvCommit();
+    $("btnCsvValidate").disabled = true;
+    setStatus("csvImpStatus", `Validating ${resource} CSV (dry-run, zero writes)…`);
+    try {
+      const out = await catalogPost({ action: "csv_import_validate", resource, csv_text });
+      const d = out.diff || { insert: 0, update: 0, unchanged: 0 };
+      const errs = Array.isArray(out.errors) ? out.errors : [];
+      $("csvImpOut").innerHTML = `
+        <div class="csv-diff">
+          <div><b>${esc(d.insert ?? 0)}</b><span>Insert</span></div>
+          <div><b>${esc(d.update ?? 0)}</b><span>Update</span></div>
+          <div><b>${esc(d.unchanged ?? 0)}</b><span>Unchanged</span></div>
+        </div>
+        ${errs.length ? `<pre class="ocr-box">${esc(JSON.stringify(errs.slice(0, 20), null, 2))}</pre>` :
+          (Array.isArray(out.preview) && out.preview.length ? `<pre class="ocr-box">${esc(JSON.stringify(out.preview.slice(0, 6), null, 2))}</pre>` : "")}`;
+      if (errs.length === 0) {
+        csvValidatedSignature = `${resource}::${csv_text.length}::${csv_text.slice(0, 64)}`;
+        $("btnCsvCommit").disabled = false;
+        setStatus("csvImpStatus", "Dry-run passed with 0 errors! Ready to Commit Import.", "ok");
+      } else {
+        setStatus("csvImpStatus", `Validation found ${errs.length} error(s). Fix CSV and re-validate.`, "err");
+      }
+    } catch (err) {
+      const errs = err?.payload?.errors;
+      if (Array.isArray(errs)) {
+        $("csvImpOut").innerHTML = `<pre class="ocr-box">${esc(JSON.stringify(errs.slice(0, 25), null, 2))}</pre>`;
+      }
+      setStatus("csvImpStatus", `Validation failed: ${err.message || err}`, "err");
+    } finally { $("btnCsvValidate").disabled = false; }
+  }
+
+  async function handleCsvCommit() {
+    if (!requireOnline("csvImpStatus")) return;
+    const resource = $("csvImpRes").value;
+    const csv_text = $("csvImpText").value.trim();
+    const sig = `${resource}::${csv_text.length}::${csv_text.slice(0, 64)}`;
+    if (!csvValidatedSignature || csvValidatedSignature !== sig) {
+      invalidateCsvCommit();
+      return setStatus("csvImpStatus", "Run Validate (Dry-Run) again before committing.", "warn");
+    }
+    if (!confirm(`Commit transactional CSV import into "${resource}"?`)) return;
+    $("btnCsvCommit").disabled = true;
+    setStatus("csvImpStatus", `Committing ${resource} CSV transaction…`);
+    try {
+      const out = await catalogPost({ action: "csv_import", resource, csv_text });
+      const res = out.result || {};
+      sessionStorage.removeItem(SUMMARY_CACHE_KEY);
+      invalidateCsvCommit();
+      setStatus("csvImpStatus", `Committed ${res.processed_rows ?? 0} row(s)! Audit ID: ${res.audit_activity_id ?? "logged"}.`, "ok");
+    } catch (err) {
+      setStatus("csvImpStatus", `Commit failed (rolled back): ${err.message || err}`, "err");
+    }
+  }
+
+  /* ---------- Event Binding ---------- */
   function bindEvents() {
     window.addEventListener("online", updateOnline);
     window.addEventListener("offline", updateOnline);
@@ -523,7 +886,13 @@
       el.addEventListener("click", () => switchView(el.dataset.nav, el.dataset.dir, el.dataset.autopick === "1"));
     });
     document.querySelectorAll("[data-dir-tab]").forEach((el) => {
-      el.addEventListener("click", () => { currentDirTab = el.dataset.dirTab; syncDirTabs(); loadDirectory(); });
+      el.addEventListener("click", () => {
+        currentDirTab = el.dataset.dirTab;
+        dirOffset = 0;
+        $("dirEditorHost").innerHTML = "";
+        syncDirTabs();
+        loadDirectory();
+      });
     });
 
     $("emailLoginForm").addEventListener("submit", async (e) => {
@@ -548,25 +917,53 @@
       const f = $("pdfInput").files?.[0];
       $("pdfLabel").textContent = f ? `${f.name} (${(f.size / 1024 / 1024).toFixed(2)} MB)` : "Tap to select PDF file";
     });
-
     $("btnStageUpload").onclick = handleStageUpload;
     $("btnVerifyOrder").onclick = handleVerify;
     $("btnPublishOrder").onclick = handlePublish;
     $("btnResetUpload").onclick = resetUpload;
     $("circSearchBtn").onclick = loadCirculars;
-    $("dirSearchBtn").onclick = loadDirectory;
+
+    $("dirSearchBtn").onclick = () => { dirOffset = 0; loadDirectory(); };
+    $("dirFilter").onchange = () => { dirOffset = 0; loadDirectory(); };
+    $("dirPrevBtn").onclick = () => { dirOffset = Math.max(0, dirOffset - PAGE_SIZE); loadDirectory(); };
+    $("dirNextBtn").onclick = () => { dirOffset += PAGE_SIZE; loadDirectory(); };
+    $("dirNewBtn").onclick = () => openCatalogEditor("dirEditorHost", currentDirTab, null, (msg) => { setStatus("dirStatus", msg, "ok"); loadDirectory(); });
+
+    $("kbSearchBtn").onclick = () => { kbOffset = 0; loadKnowledge(); };
+    $("kbPrevBtn").onclick = () => { kbOffset = Math.max(0, kbOffset - PAGE_SIZE); loadKnowledge(); };
+    $("kbNextBtn").onclick = () => { kbOffset += PAGE_SIZE; loadKnowledge(); };
+    $("kbNewBtn").onclick = () => openCatalogEditor("kbEditorHost", "knowledge", null, (msg) => { setStatus("kbStatus", msg, "ok"); loadKnowledge(); });
+
+    $("formsSearchBtn").onclick = loadForms;
+    $("formsNewBtn").onclick = () => openCatalogEditor("formsEditorHost", "forms", null, (msg) => { setStatus("formsStatus", msg, "ok"); loadForms(); });
+
     $("btnPublishNotice").onclick = handlePublishNotice;
     $("btnTestAty").onclick = handleTestAty;
 
+    document.querySelectorAll("[data-csv-export]").forEach((btn) => {
+      btn.addEventListener("click", () => handleCsvExport(btn.dataset.csvExport));
+    });
+    $("csvImpFile").addEventListener("change", () => {
+      const f = $("csvImpFile").files?.[0];
+      if (!f) return;
+      $("csvImpFileLabel").textContent = `${f.name} (${(f.size / 1024).toFixed(1)} KB)`;
+      const r = new FileReader();
+      r.onload = () => { $("csvImpText").value = String(r.result || ""); invalidateCsvCommit(); };
+      r.readAsText(f);
+    });
+    $("csvImpRes").onchange = invalidateCsvCommit;
+    $("csvImpText").oninput = invalidateCsvCommit;
+    $("btnCsvValidate").onclick = handleCsvValidate;
+    $("btnCsvCommit").onclick = handleCsvCommit;
+
     $("btnLoadLogs").onclick = async () => {
-      setStatus("advStatus", "Checking Activity Logs API…");
+      setStatus("advStatus", "Loading activity logs…");
       try {
         const j = await opsPost({ action: "list_activity_logs", limit: 25, offset: 0 });
         hideEl("advStatus");
         $("advOut").innerHTML = `<pre class="ocr-box">${esc(JSON.stringify(j, null, 2))}</pre>`;
-      } catch (err) { setStatus("advStatus", `Activity Logs API pending deployment (${err.message || err}).`, "warn"); }
+      } catch (err) { setStatus("advStatus", `Activity Logs error: ${err.message || err}`, "err"); }
     };
-    $("btnCsvExportHosp").onclick = () => setStatus("advStatus", "CSV Export endpoint (csv_export) ready to wire once deployed in wbhs-admin-api.", "warn");
   }
 
   async function init() {

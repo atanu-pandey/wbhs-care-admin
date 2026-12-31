@@ -1,13 +1,13 @@
-/* WBHS Care Admin PWA Service Worker
+/* WBHS Care Admin PWA Service Worker v4
  * Security rule: ONLY cache the static app shell.
- * NEVER cache Supabase API responses, auth tokens, or admin PDFs.
+ * NEVER cache Supabase API responses, auth tokens, CSV exports, or admin PDFs.
  */
-const SHELL_CACHE = "wbhs-admin-shell-v3";
+const SHELL_CACHE = "wbhs-admin-shell-v4";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
-  "/app.css?v=3",
-  "/app.js?v=3",
+  "/app.css?v=4",
+  "/app.js?v=4",
   "/manifest.json",
   "/icon-192.png",
   "/icon-512.png",
@@ -49,7 +49,7 @@ self.addEventListener("fetch", (event) => {
     caches.match(req).then((cached) => {
       if (cached) return cached;
       return fetch(req).then((res) => {
-        if (res && res.ok && SHELL_ASSETS.includes(url.pathname)) {
+        if (res && res.ok && SHELL_ASSETS.includes(url.pathname + url.search)) {
           const copy = res.clone();
           caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy));
         }
