@@ -1,9 +1,9 @@
-/* WBHS Care Admin PWA v5 - Full Catalog CRUD + CSV Import/Export + Ops v2
+/* WBHS Care Admin PWA v6 - Full Catalog CRUD + CSV Import/Export + Ops v2
  * Zero loadAll() at login. Non-blocking 6-count summary with 45s TTL cache.
  * Zero service-role keys. Role-verified via Supabase Auth (app_metadata.role === "admin").
  * Endpoints:
  *   - admin-dashboard-summary v1
- *   - admin-ops-v2 v5
+ *   - admin-ops-v2 v8
  *   - admin-publish-order v3
  *   - admin-catalog-ops v4
  *   - aty-chat v168
@@ -311,6 +311,22 @@
     } finally { btn.disabled = false; }
   }
 
+  async function postBellAlertForOrder(memoNo, titleSubject, issueDate, docType) {
+    const tok = await getToken();
+    const cat = docType === "circular" ? "Notice" : "Update";
+    const titleEn = `${memoNo}: ${titleSubject}`.slice(0, 140);
+    const sumEn = `Official WBHS ${docType || "order"} (${memoNo}${issueDate ? `, dated ${String(issueDate).slice(0, 10)}` : ""}) is now published in WBHS Care.`;
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/wbhs_updates`, {
+      method: "POST",
+      headers: { apikey: PUBLISHABLE_KEY, Authorization: `Bearer ${tok}`, "Content-Type": "application/json", Prefer: "return=representation" },
+      body: JSON.stringify({ category: cat, title_en: titleEn, title_bn: null, summary_en: sumEn, summary_bn: null, is_published: true })
+    });
+    if (!res.ok) {
+      const out = await res.json().catch(() => ({}));
+      throw new Error(out?.message || `Bell update HTTP ${res.status}`);
+    }
+  }
+
   async function handlePublish() {
     if (!requireOnline("publishStatus")) return;
     if (!stagedOrder?.document_id) return setStatus("publishStatus", "No verified document.", "err");
@@ -334,7 +350,16 @@
           language: stagedOrder.language
         }
       });
-      setStatus("publishStatus", `Published live! Memo ${stagedOrder.memo_no} active.`, "ok");
+      let bellNote = "";
+      if ($("autoBellChk")?.checked) {
+        try {
+          await postBellAlertForOrder(stagedOrder.memo_no, stagedOrder.title_subject, stagedOrder.issue_date, stagedOrder.document_type);
+          bellNote = " + posted to User Bell Updates 🔔";
+        } catch (bellErr) {
+          bellNote = ` (Order live, Bell Alert failed: ${bellErr.message || bellErr})`;
+        }
+      }
+      setStatus("publishStatus", `Published live! Memo ${stagedOrder.memo_no} active${bellNote}.`, "ok");
       btn.textContent = "Published ✅";
       sessionStorage.removeItem(SUMMARY_CACHE_KEY);
     } catch (err) {
@@ -343,7 +368,7 @@
     }
   }
 
-  /* ---------- 2. Manage Circulars (admin-ops-v2 v5) ---------- */
+  /* ---------- 2. Manage Circulars (admin-ops-v2 v8) ---------- */
   async function loadCirculars() {
     const q = $("circSearch").value.trim();
     setStatus("circStatus", "Loading circulars via admin-ops-v2…");
@@ -367,6 +392,7 @@
           <div style="font-size:13.5px;font-weight:700;margin-bottom:2px">${esc(o.title_subject || o.title_en || o.subject || "Untitled")}</div>
           <div class="muted" style="font-size:11px">${esc((o.issue_date || o.order_date || "").slice(0, 10))}</div>
           ${docId ? `<div class="row-actions">
+            ${!isPub && !isArch ? `<button type="button" class="btn btn-ok btn-sm" onclick="window.__opsPublishStaged('${esc(docId)}')">Publish</button>` : ""}
             <button type="button" class="btn btn-outline btn-sm" onclick="window.__opsStatus('${esc(docId)}')">Status</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="window.__opsRetry('${esc(docId)}','retry_order_ocr')">Retry OCR</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="window.__opsRetry('${esc(docId)}','retry_order_indexing')">Retry Index</button>
@@ -416,6 +442,66 @@
     } catch (err) { setStatus("circStatus", `${action} failed: ${err.message || err}`, "err"); }
   };
 
+
+
+  window.__opsPublishStaged = async (docId) => {
+    if (!requireOnline("circStatus")) return;
+    const postBell = confirm("Verify & Publish this circular LIVE now?\n\nIt will also be posted to User Bell Updates (wbhs_updates). Tap OK to continue or Cancel.");
+    if (!postBell) return;
+    const note = prompt("Approval note:", "Verified & published via WBHS Care Admin PWA.");
+    if (note === null) return;
+    setStatus("circStatus", "Loading circular metadata & canonical PDF path…");
+    try {
+      const info = await opsPost({ action: "get_order", document_id: docId });
+      const doc = info.data || {};
+      const files = Array.isArray(info.files) ? info.files : [];
+      const canon = files.find((f) => f.is_canonical_copy) || files[0];
+      if (!canon || !canon.storage_path) throw new Error("Canonical PDF storage_path not found for this order.");
+      const memoNo = doc.memo_no || doc.order_no || "Order";
+      const titleSubject = doc.title_subject || doc.title_en || doc.subject || memoNo;
+      const issueDate = doc.issue_date || doc.order_date || null;
+      const docType = doc.document_type || "order";
+      const docLang = doc.language || "en";
+
+      setStatus("circStatus", `Verifying ${memoNo}…`);
+      await apiPost(EP_PUBLISH, {
+        action: "verify",
+        document_id: docId,
+        storage_path: canon.storage_path,
+        verification_note: note.trim() || "Verified via Admin PWA."
+      });
+
+      setStatus("circStatus", `Publishing ${memoNo} live…`);
+      await apiPost(EP_PUBLISH, {
+        action: "approve_and_publish",
+        document_id: docId,
+        approval_note: note.trim() || "Approved via Admin PWA.",
+        approved_snapshot: {
+          schema_version: 1,
+          document_id: docId,
+          storage_path: canon.storage_path,
+          memo_no: memoNo,
+          title_subject: titleSubject,
+          issue_date: issueDate,
+          document_type: docType,
+          language: docLang
+        }
+      });
+
+      let bellNote = "";
+      try {
+        await postBellAlertForOrder(memoNo, titleSubject, issueDate, docType);
+        bellNote = " + posted to User Bell Updates 🔔";
+      } catch (bellErr) {
+        bellNote = ` (Order live, Bell Alert failed: ${bellErr.message || bellErr})`;
+      }
+      sessionStorage.removeItem(SUMMARY_CACHE_KEY);
+      setStatus("circStatus", `Published live! ${memoNo}${bellNote}.`, "ok");
+      loadCirculars();
+    } catch (err) {
+      setStatus("circStatus", `Publish failed: ${err.message || err}`, "err");
+    }
+  };
 
   window.__opsDelete = async (docId, label) => {
     if (!requireOnline("circStatus")) return;
@@ -628,7 +714,7 @@
     }
   };
 
-  /* ---------- 6. User Corrections (admin-ops-v2 v5) ---------- */
+  /* ---------- 6. User Corrections (admin-ops-v2 v8) ---------- */
   async function loadCorrections() {
     setStatus("corrStatus", "Loading corrections via admin-ops-v2…");
     try {

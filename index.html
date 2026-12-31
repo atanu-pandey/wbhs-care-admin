@@ -9,7 +9,7 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-  <link rel="stylesheet" href="/app.css?v=5" />
+  <link rel="stylesheet" href="/app.css?v=6" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"
           onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js'"></script>
 </head>
@@ -235,6 +235,12 @@
             <label for="approveNote">Approval Note *</label>
             <input id="approveNote" type="text" value="Approved for publication via WBHS Care Admin PWA." />
           </div>
+          <div class="field">
+            <label style="display:flex;align-items:center;gap:8px;font-weight:700">
+              <input id="autoBellChk" type="checkbox" checked style="width:18px;height:18px" />
+              Also post to User Bell Updates (wbhs_updates)
+            </label>
+          </div>
           <button type="button" id="btnPublishOrder" class="btn btn-primary">Confirm &amp; Publish Live</button>
         </div>
       </section>
@@ -416,7 +422,7 @@
           <h2>Settings &amp; Session</h2>
           <div class="kv"><span>Signed in as</span><b id="setEmail">—</b></div>
           <div class="kv"><span>App Mode</span><b id="setPwaMode">Browser</b></div>
-          <div class="kv"><span>PWA Version</span><b>v5 (admin-ops-v2 v5 + catalog v4)</b></div>
+          <div class="kv"><span>PWA Version</span><b>v6 (auto Bell Update + staged Publish)</b></div>
           <div class="kv"><span>Last Module</span><b id="setLastMod">Home</b></div>
           <div class="row-actions" style="margin-top:14px">
             <button type="button" id="btnInstallSet" class="btn btn-outline hidden">Install Admin App</button>
@@ -435,6 +441,6 @@
     </nav>
   </div>
 
-  <script src="/app.js?v=5"></script>
+  <script src="/app.js?v=6"></script>
 </body>
 </html>
