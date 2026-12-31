@@ -1,9 +1,9 @@
-/* WBHS Care Admin PWA v4 - Full Catalog CRUD + CSV Import/Export + Ops v2
+/* WBHS Care Admin PWA v5 - Full Catalog CRUD + CSV Import/Export + Ops v2
  * Zero loadAll() at login. Non-blocking 6-count summary with 45s TTL cache.
  * Zero service-role keys. Role-verified via Supabase Auth (app_metadata.role === "admin").
  * Endpoints:
  *   - admin-dashboard-summary v1
- *   - admin-ops-v2 v2
+ *   - admin-ops-v2 v5
  *   - admin-publish-order v3
  *   - admin-catalog-ops v4
  *   - aty-chat v168
@@ -343,7 +343,7 @@
     }
   }
 
-  /* ---------- 2. Manage Circulars (admin-ops-v2 v2) ---------- */
+  /* ---------- 2. Manage Circulars (admin-ops-v2 v5) ---------- */
   async function loadCirculars() {
     const q = $("circSearch").value.trim();
     setStatus("circStatus", "Loading circulars via admin-ops-v2…");
@@ -356,7 +356,9 @@
       $("circList").innerHTML = rows.length ? rows.map((o) => {
         const docId = o.document_id || o.id || "";
         const st = o.status || o.publication_status || "staged";
-        const isArch = String(st).toLowerCase() === "archived";
+        const stLow = String(st).toLowerCase();
+        const isArch = stLow === "archived";
+        const isPub = stLow === "published" || stLow === "live";
         return `<div class="list-item">
           <div class="list-item-head">
             <span class="badge">${esc(o.memo_no || o.order_no || "Order")}</span>
@@ -370,6 +372,7 @@
             <button type="button" class="btn btn-outline btn-sm" onclick="window.__opsRetry('${esc(docId)}','retry_order_indexing')">Retry Index</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="window.__opsMutate('${esc(docId)}','${isArch ? "restore_order" : "archive_order"}')">${isArch ? "Restore" : "Archive"}</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="window.__opsMutate('${esc(docId)}','unpublish_order')">Unpublish</button>
+            ${!isPub ? `<button type="button" class="btn btn-danger btn-sm" onclick="window.__opsDelete('${esc(docId)}','${esc(o.memo_no || o.order_no || "Order")}')">Delete</button>` : ""}
           </div>` : ""}
         </div>`;
       }).join("") : '<div class="muted">No matching circulars found.</div>';
@@ -411,6 +414,30 @@
       setStatus("circStatus", `${action} succeeded!`, "ok");
       loadCirculars();
     } catch (err) { setStatus("circStatus", `${action} failed: ${err.message || err}`, "err"); }
+  };
+
+
+  window.__opsDelete = async (docId, label) => {
+    if (!requireOnline("circStatus")) return;
+    if (!confirm(`PERMANENTLY DELETE "${label}"?\n\nThis removes the circular record and unshared PDF from Storage to free space. Published circulars cannot be deleted until unpublished/archived.`)) return;
+    const note = prompt(`Reason for permanently deleting "${label}":`, "Duplicate circular – approved for permanent deletion");
+    if (note === null) return;
+    setStatus("circStatus", `Deleting "${label}"…`);
+    try {
+      const out = await opsPost({
+        action: "delete_order",
+        document_id: docId,
+        confirm_delete: true,
+        note: note.trim() || "Deleted via WBHS Care Admin PWA"
+      });
+      sessionStorage.removeItem(SUMMARY_CACHE_KEY);
+      const freedKb = typeof out.bytes_freed === "number" ? `${(out.bytes_freed / 1024).toFixed(1)} KB` : "0 KB";
+      const stTxt = out.storage_deleted ? `PDF deleted (${freedKb} freed)` : "DB row deleted (PDF kept/shared)";
+      setStatus("circStatus", `Deleted "${label}" — ${stTxt}. Audit ID: ${out.audit_activity_id ?? "logged"}.`, "ok");
+      loadCirculars();
+    } catch (err) {
+      setStatus("circStatus", `Delete blocked/failed: ${err.message || err}`, "err");
+    }
   };
 
   /* ---------- Generic Catalog Editor Builder (admin-catalog-ops v4) ---------- */
@@ -601,7 +628,7 @@
     }
   };
 
-  /* ---------- 6. User Corrections (admin-ops-v2 v2) ---------- */
+  /* ---------- 6. User Corrections (admin-ops-v2 v5) ---------- */
   async function loadCorrections() {
     setStatus("corrStatus", "Loading corrections via admin-ops-v2…");
     try {
