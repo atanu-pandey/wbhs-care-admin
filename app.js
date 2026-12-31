@@ -1,4 +1,4 @@
-/* WBHS Care Admin PWA v9 - Full Catalog CRUD + CSV Import/Export + Ops v2
+/* WBHS Care Admin PWA v10 - Full Catalog CRUD + CSV Import/Export + Ops v2
  * Zero loadAll() at login. Non-blocking 6-count summary with 45s TTL cache.
  * Zero service-role keys. Role-verified via Supabase Auth (app_metadata.role === "admin").
  * Endpoints:
@@ -404,14 +404,16 @@
       hideEl("circStatus");
       $("circList").innerHTML = rows.length ? rows.map((o) => {
         const docId = o.document_id || o.id || "";
-        const st = o.publication_state || o.status || o.publication_status || "staged";
-        const stLow = String(st).toLowerCase();
-        const isArch = stLow === "archived";
-        const isPub = stLow === "published" || stLow === "live";
+        const revLow = String(o.review_status || "").toLowerCase();
+        const pubLow = String(o.publication_state || o.status || o.publication_status || "").toLowerCase();
+        const isArch = revLow === "archived";
+        const isPub = !isArch && (pubLow === "published" || pubLow === "live");
+        const st = isArch ? "archived" : (pubLow || revLow || "staged");
+        const badgeCls = isPub ? "badge ok" : (isArch ? "badge err" : "badge warn");
         return `<div class="list-item">
           <div class="list-item-head">
             <span class="badge">${esc(o.memo_no || o.order_no || "Order")}</span>
-            <span class="badge ok">${esc(st)}</span>
+            <span class="${badgeCls}">${esc(st)}</span>
           </div>
           <div style="font-size:13.5px;font-weight:700;margin-bottom:2px">${esc(o.title_subject || o.title_en || o.subject || "Untitled")}</div>
           <div class="muted" style="font-size:11px">${esc((o.issue_date || o.order_date || "").slice(0, 10))}</div>
