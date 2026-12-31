@@ -1,4 +1,4 @@
-/* WBHS Care Admin PWA v6 - Full Catalog CRUD + CSV Import/Export + Ops v2
+/* WBHS Care Admin PWA v8 - Full Catalog CRUD + CSV Import/Export + Ops v2
  * Zero loadAll() at login. Non-blocking 6-count summary with 45s TTL cache.
  * Zero service-role keys. Role-verified via Supabase Auth (app_metadata.role === "admin").
  * Endpoints:
@@ -268,7 +268,10 @@
       fd.append("memo_no", memoNo);
       fd.append("title_subject", title);
       fd.append("document_type", $("docType").value);
-      fd.append("language", $("docLang").value);
+      const rawLang = $("docLang").value;
+      const backendLang = rawLang === "bn" ? "bn" : "en";
+      const isBilingual = rawLang === "bilingual";
+      fd.append("language", backendLang);
       fd.append("run_ocr", $("runOcrChk").checked ? "true" : "false");
       if (issueDate) fd.append("issue_date", issueDate);
 
@@ -277,7 +280,7 @@
       if (!res.ok || !out.ok) throw new Error(out?.error?.message || out?.error || `HTTP ${res.status}`);
 
       const sr = out.stage_result || {};
-      stagedOrder = { document_id: sr.document_id || "", storage_path: sr.storage_path || "", memo_no: memoNo, title_subject: title, issue_date: issueDate || null, document_type: $("docType").value, language: $("docLang").value };
+      stagedOrder = { document_id: sr.document_id || "", storage_path: sr.storage_path || "", memo_no: memoNo, title_subject: title, issue_date: issueDate || null, document_type: $("docType").value, language: backendLang, bilingual: isBilingual };
       $("stageMetaKv").innerHTML = `
         <div class="kv"><span>Memo No.</span><b>${esc(memoNo)}</b></div>
         <div class="kv"><span>Subject</span><b>${esc(title)}</b></div>
@@ -316,10 +319,12 @@
     const cat = docType === "circular" ? "Notice" : "Update";
     const titleEn = `${memoNo}: ${titleSubject}`.slice(0, 140);
     const sumEn = `Official WBHS ${docType || "order"} (${memoNo}${issueDate ? `, dated ${String(issueDate).slice(0, 10)}` : ""}) is now published in WBHS Care.`;
+    const titleBn = `${memoNo}: ${titleSubject}`.slice(0, 140);
+    const sumBn = `নতুন সরকারি WBHS ${docType === "circular" ? "সার্কুলার" : "অর্ডার"} (${memoNo}${issueDate ? `, তারিখ ${String(issueDate).slice(0, 10)}` : ""}) এখন WBHS Care-এ প্রকাশিত হয়েছে।`;
     const res = await fetch(`${SUPABASE_URL}/rest/v1/wbhs_updates`, {
       method: "POST",
       headers: { apikey: PUBLISHABLE_KEY, Authorization: `Bearer ${tok}`, "Content-Type": "application/json", Prefer: "return=representation" },
-      body: JSON.stringify({ category: cat, title_en: titleEn, title_bn: null, summary_en: sumEn, summary_bn: null, is_published: true })
+      body: JSON.stringify({ category: cat, title_en: titleEn, title_bn: titleBn, summary_en: sumEn, summary_bn: sumBn, is_published: true })
     });
     if (!res.ok) {
       const out = await res.json().catch(() => ({}));
@@ -380,7 +385,7 @@
       hideEl("circStatus");
       $("circList").innerHTML = rows.length ? rows.map((o) => {
         const docId = o.document_id || o.id || "";
-        const st = o.status || o.publication_status || "staged";
+        const st = o.publication_state || o.status || o.publication_status || "staged";
         const stLow = String(st).toLowerCase();
         const isArch = stLow === "archived";
         const isPub = stLow === "published" || stLow === "live";
@@ -463,13 +468,24 @@
       const docType = doc.document_type || "order";
       const docLang = doc.language || "en";
 
-      setStatus("circStatus", `Verifying ${memoNo}…`);
-      await apiPost(EP_PUBLISH, {
-        action: "verify",
-        document_id: docId,
-        storage_path: canon.storage_path,
-        verification_note: note.trim() || "Verified via Admin PWA."
-      });
+      const pubState = String(doc.publication_state || "").toLowerCase();
+      if (pubState !== "approved") {
+        setStatus("circStatus", `Verifying ${memoNo}…`);
+        try {
+          await apiPost(EP_PUBLISH, {
+            action: "verify",
+            document_id: docId,
+            storage_path: canon.storage_path,
+            verification_note: note.trim() || "Verified via Admin PWA."
+          });
+        } catch (vErr) {
+          const vMsg = String(vErr.message || vErr);
+          if (!/already has publication state|already approved|verification gate/i.test(vMsg)) throw vErr;
+          setStatus("circStatus", `${memoNo} already verified/approved — proceeding directly to Publish…`);
+        }
+      } else {
+        setStatus("circStatus", `${memoNo} already approved — skipping Verify and publishing live…`);
+      }
 
       setStatus("circStatus", `Publishing ${memoNo} live…`);
       await apiPost(EP_PUBLISH, {

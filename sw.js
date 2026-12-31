@@ -1,13 +1,13 @@
-/* WBHS Care Admin PWA Service Worker v6
+/* WBHS Care Admin PWA Service Worker v8
  * Security rule: ONLY cache the static app shell.
  * NEVER cache Supabase API responses, auth tokens, CSV exports, or admin PDFs.
  */
-const SHELL_CACHE = "wbhs-admin-shell-v6";
+const SHELL_CACHE = "wbhs-admin-shell-v8";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
-  "/app.css?v=6",
-  "/app.js?v=6",
+  "/app.css?v=8",
+  "/app.js?v=8",
   "/manifest.json",
   "/icon-192.png",
   "/icon-512.png",
