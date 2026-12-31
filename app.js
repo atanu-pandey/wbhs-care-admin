@@ -1,9 +1,9 @@
-/* WBHS Care Admin PWA v10 - Full Catalog CRUD + CSV Import/Export + Ops v2
+/* WBHS Care Admin PWA v11 - Full Catalog CRUD + CSV Import/Export + Ops v2
  * Zero loadAll() at login. Non-blocking 6-count summary with 45s TTL cache.
  * Zero service-role keys. Role-verified via Supabase Auth (app_metadata.role === "admin").
  * Endpoints:
  *   - admin-dashboard-summary v1
- *   - admin-ops-v2 v8
+ *   - admin-ops-v2 v9
  *   - admin-publish-order v3
  *   - admin-catalog-ops v4
  *   - aty-chat v168
@@ -289,7 +289,12 @@
       const ocrText = sr.raw_ocr_text || sr.ocr_preview || out.ocr_preview || "";
       if (ocrText) { $("stageOcrPreview").textContent = String(ocrText).slice(0, 2500); showEl("stageOcrPreview"); } else hideEl("stageOcrPreview");
       hideEl("uploadStep1"); showEl("uploadStep3"); setStepper(3);
-      setStatus("verifyStatus", "Uploaded & staged! Review and tap Verify.", "ok");
+      setStatus("verifyStatus", "Uploaded & staged! Opening Pages & 1-Tap Publish…", "ok");
+      if (stagedOrder.document_id) {
+        switchView("circulars");
+        setTimeout(() => window.__opsOpenPages(stagedOrder.document_id), 250);
+        return;
+      }
     } catch (err) {
       setStepper(1);
       setStatus("uploadStatus", `Upload failed: ${err.message || err}`, "err");
@@ -392,7 +397,7 @@
     }
   }
 
-  /* ---------- 2. Manage Circulars (admin-ops-v2 v8) ---------- */
+  /* ---------- 2. Manage Circulars (admin-ops-v2 v9) ---------- */
   async function loadCirculars() {
     const q = $("circSearch").value.trim();
     setStatus("circStatus", "Loading circulars via admin-ops-v2…");
@@ -418,7 +423,7 @@
           <div style="font-size:13.5px;font-weight:700;margin-bottom:2px">${esc(o.title_subject || o.title_en || o.subject || "Untitled")}</div>
           <div class="muted" style="font-size:11px">${esc((o.issue_date || o.order_date || "").slice(0, 10))}</div>
           ${docId ? `<div class="row-actions">
-            ${!isPub && !isArch ? `<button type="button" class="btn btn-ok btn-sm" onclick="window.__opsPublishStaged('${esc(docId)}')">Publish</button>` : ""}
+            ${!isArch ? `<button type="button" class="btn ${isPub ? "btn-outline" : "btn-ok"} btn-sm" onclick="window.__opsOpenPages('${esc(docId)}')">${isPub ? "Pages / Edit" : "Pages & Publish"}</button>` : ""}
             <button type="button" class="btn btn-outline btn-sm" onclick="window.__opsStatus('${esc(docId)}')">Status</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="window.__opsRetry('${esc(docId)}','retry_order_ocr')">Retry OCR</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="window.__opsRetry('${esc(docId)}','retry_order_indexing')">Retry Index</button>
@@ -469,6 +474,133 @@
   };
 
 
+
+
+  window.__opsOpenPages = async (docId) => {
+    if (!requireOnline("circStatus")) return;
+    const host = $("circEditorHost");
+    if (!host) return;
+    setStatus("circStatus", "Loading OCR pages & summary via admin-ops-v2…");
+    host.innerHTML = "";
+    try {
+      const out = await opsPost({ action: "get_order_pages", document_id: docId });
+      hideEl("circStatus");
+      const doc = out.document || {};
+      const cf = out.canonical_file || {};
+      const pages = Array.isArray(out.pages) ? out.pages : [];
+      const sum = out.summary || {};
+      const memo = doc.memo_no || "Order";
+      const linkBadge = cf.source_link_status === "linked" ? "badge ok" :
+                        cf.source_link_status === "exact_storage_identity_match" ? "badge warn" : "badge err";
+      const curCat = String(sum.category || doc.document_type || "Notice");
+      const cats = ["Notice", "Circular", "Order", "Rate Revision", "Claims", "OPD", "Empanelment", "Enrolment"];
+
+      host.innerHTML = `<div class="editor-card">
+        <div class="list-item-head">
+          <h3>Pages &amp; 1-Tap Publish: ${esc(memo)}</h3>
+          <button type="button" class="btn btn-outline btn-sm" id="pgEdClose">Close</button>
+        </div>
+        <div class="row-actions" style="margin:4px 0 10px">
+          <span class="badge">${esc(doc.publication_state || doc.review_status || "staged")}</span>
+          <span class="${linkBadge}">Source: ${esc(cf.source_link_status || "unknown")}</span>
+          <span class="badge">${pages.length} page(s)</span>
+        </div>
+        <form id="pgPubForm">
+          <div class="field">
+            <label for="pgCat">Category</label>
+            <select id="pgCat">
+              ${cats.map((c) => `<option value="${esc(c)}" ${c.toLowerCase() === curCat.toLowerCase() ? "selected" : ""}>${esc(c)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="field">
+            <label for="pgTitleEn">Title (English) *</label>
+            <input id="pgTitleEn" type="text" value="${esc(sum.title_en || doc.title_subject || "")}" required />
+          </div>
+          <div class="field">
+            <label for="pgTitleBn">Title (বাংলা)</label>
+            <input id="pgTitleBn" type="text" value="${esc(sum.title_bn || "")}" placeholder="বাংলা শিরোনাম (optional)" />
+          </div>
+          <div class="field">
+            <label for="pgSumEn">Summary (English) *</label>
+            <textarea id="pgSumEn" rows="3" placeholder="Short verified English summary…" required>${esc(sum.summary_en || doc.summary_en || "")}</textarea>
+          </div>
+          <div class="field">
+            <label for="pgSumBn">Summary (বাংলা)</label>
+            <textarea id="pgSumBn" rows="3" placeholder="সংক্ষিপ্ত বাংলা সারাংশ…">${esc(sum.summary_bn || doc.summary_bn || "")}</textarea>
+          </div>
+          ${pages.length ? `<div style="margin:10px 0 6px;font-size:12px;font-weight:800;color:var(--brand)">OCR Pages (verify or edit text)</div>` : `<div class="status warn">No OCR page rows yet. Tap "Retry OCR" on the card first.</div>`}
+          ${pages.map((p, i) => {
+            const orig = (p.corrected_text !== null && p.corrected_text !== undefined) ? p.corrected_text : (p.raw_ocr_text || "");
+            const vst = p.verification_status || "needs_verification";
+            return `<div class="list-item" style="margin-bottom:8px">
+              <div class="list-item-head">
+                <b>Page ${esc(p.page_number ?? (i + 1))}</b>
+                <span class="badge ${vst === "verified" ? "ok" : "warn"}">${esc(vst)}</span>
+              </div>
+              <textarea data-pg-chunk="${esc(p.chunk_id)}" rows="5" style="width:100%;font-size:12px;padding:8px;border:1px solid #cbd5e1;border-radius:9px;font-family:inherit">${esc(orig)}</textarea>
+            </div>`;
+          }).join("")}
+          <div class="field">
+            <label for="pgNote">Approval Note *</label>
+            <input id="pgNote" type="text" value="Visually verified pages and approved via WBHS Care Admin PWA." required />
+          </div>
+          <div class="field">
+            <label style="display:flex;align-items:center;gap:8px;font-weight:700">
+              <input id="pgBellChk" type="checkbox" checked style="width:18px;height:18px" />
+              Also post bilingual Bell Alert (wbhs_updates)
+            </label>
+          </div>
+          <button type="submit" id="pgPubBtn" class="btn btn-ok" ${pages.length ? "" : "disabled"}>Verify All Pages &amp; Publish LIVE</button>
+        </form>
+        <div id="pgEdStatus" class="status hidden"></div>
+      </div>`;
+
+      // Record original page texts so we only send corrected_text if admin actually edited it
+      const origByChunk = {};
+      pages.forEach((p) => {
+        origByChunk[p.chunk_id] = (p.corrected_text !== null && p.corrected_text !== undefined) ? p.corrected_text : (p.raw_ocr_text || "");
+      });
+
+      $("pgEdClose").onclick = () => { host.innerHTML = ""; };
+      $("pgPubForm").onsubmit = async (e) => {
+        e.preventDefault();
+        if (!requireOnline("pgEdStatus")) return;
+        const verified_pages = [];
+        host.querySelectorAll("[data-pg-chunk]").forEach((ta) => {
+          const cid = ta.dataset.pgChunk;
+          const val = ta.value;
+          if (val !== origByChunk[cid]) verified_pages.push({ chunk_id: cid, corrected_text: val });
+          else verified_pages.push({ chunk_id: cid });
+        });
+        const btn = $("pgPubBtn"); btn.disabled = true;
+        setStatus("pgEdStatus", "Verifying pages, publishing live & posting Bell Alert…");
+        try {
+          const res = await opsPost({
+            action: "publish_order_now",
+            document_id: docId,
+            category: $("pgCat").value,
+            title_en: $("pgTitleEn").value.trim(),
+            title_bn: $("pgTitleBn").value.trim() || null,
+            summary_en: $("pgSumEn").value.trim(),
+            summary_bn: $("pgSumBn").value.trim() || null,
+            approval_note: $("pgNote").value.trim() || "Verified and approved by administrator.",
+            post_bell_alert: !!$("pgBellChk").checked,
+            verified_pages
+          });
+          sessionStorage.removeItem(SUMMARY_CACHE_KEY);
+          setStatus("pgEdStatus", `LIVE! State: ${res.publication_state || "live"} · Job: ${res.job_status || "succeeded"}${res.bell_alert_id ? " · Bell Alert posted 🔔" : ""}`, "ok");
+          btn.textContent = "Published LIVE ✅";
+          loadCirculars();
+        } catch (err) {
+          setStatus("pgEdStatus", `Publish failed: ${err.message || err}`, "err");
+          btn.disabled = false;
+        }
+      };
+      host.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (err) {
+      setStatus("circStatus", `Could not load pages: ${err.message || err}`, "err");
+    }
+  };
 
   window.__opsPublishStaged = async (docId) => {
     if (!requireOnline("circStatus")) return;
@@ -762,7 +894,7 @@
     }
   };
 
-  /* ---------- 6. User Corrections (admin-ops-v2 v8) ---------- */
+  /* ---------- 6. User Corrections (admin-ops-v2 v9) ---------- */
   async function loadCorrections() {
     setStatus("corrStatus", "Loading corrections via admin-ops-v2…");
     try {
