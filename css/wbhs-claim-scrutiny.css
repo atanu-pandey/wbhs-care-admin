@@ -1,0 +1,464 @@
+/* WBHS Claim Scrutiny Assistant (v201.3) — Mobile-First + Full Print + Multi-Draft */
+.cs-privacy-banner{display:flex;align-items:flex-start;gap:10px;margin:0 0 14px;padding:12px 14px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:13px;line-height:1.5}
+.cs-privacy-banner i{color:#2563eb;margin-top:3px;flex-shrink:0}
+
+.cs-draft-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0}
+.cs-draft-select{flex:1 1 200px;min-width:160px;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;background:#fff;color:#0f172a}
+.cs-draft-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:9px;padding:7px 10px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.cs-draft-btn:hover{background:#f1f5f9}
+.cs-draft-btn-danger{color:#b91c1c;border-color:#fecaca;background:#fef2f2}
+.cs-draft-btn-danger:hover{background:#fee2e2}
+
+.cs-meta-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cs-field{display:flex;flex-direction:column;gap:4px}
+.cs-field label{font-size:11.5px;font-weight:700;color:#475569;letter-spacing:.02em}
+.cs-field input,.cs-field select,.cs-remark-input,.cs-memo-input,.cs-dup-input{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;font:inherit;font-size:13.5px;color:#0f172a;background:#fff}
+.cs-field input:focus,.cs-remark-input:focus,.cs-memo-input:focus,.cs-dup-input:focus{outline:none;border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.12)}
+
+.cs-summary-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0}
+.cs-status-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:800}
+.cs-status-review{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+.cs-status-deficiency{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.cs-status-pending{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
+.cs-stats{display:flex;flex-wrap:wrap;gap:8px;font-size:12.5px;font-weight:700;color:#334155}
+.cs-stat-chip{padding:4px 9px;border-radius:8px;background:#fff;border:1px solid #e2e8f0}
+.cs-progress-track{height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:10px}
+.cs-progress-fill{height:100%;background:linear-gradient(90deg,#6d28d9,#8b5cf6);transition:width .2s ease}
+
+.cs-val-banner{margin-top:10px;padding:10px 12px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:12.5px;line-height:1.45}
+
+.cs-module-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.cs-mod-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:12px;border:1.5px solid #e2e8f0;background:#fff;cursor:pointer;text-align:left;transition:all .15s ease}
+.cs-mod-btn strong{font-size:14px;color:#0f172a;display:flex;align-items:center;gap:8px}
+.cs-mod-btn small{font-size:12px;color:#64748b}
+.cs-mod-btn.active{border-color:#7c3aed;background:#f5f3ff}
+.cs-mod-btn.active strong{color:#5b21b6}
+.cs-module-hidden{display:none}
+.cs-print-mod-heading{display:none;font-size:15px;font-weight:800;color:#5b21b6;margin:14px 0 8px;padding-bottom:4px;border-bottom:2px solid #ddd6fe}
+
+.cs-stage{border:1px solid #e2e8f0;border-radius:14px;background:#fff;margin-bottom:14px;overflow:hidden}
+.cs-stage-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:#f8fafc;border-bottom:1px solid #e2e8f0}
+.cs-stage-head h3{margin:0;font-size:14.5px;color:#1e293b;display:flex;align-items:center;gap:8px}
+.cs-stage-badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#ede9fe;color:#5b21b6;white-space:nowrap}
+.cs-stage-note{margin:0;padding:8px 14px;font-size:12.5px;color:#6d28d9;background:#faf5ff;border-bottom:1px solid #f3e8ff}
+.cs-stage-body{padding:6px 14px 12px}
+
+.cs-item{padding:11px 0;border-bottom:1px solid #f1f5f9}
+.cs-item:last-child{border-bottom:none}
+.cs-item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.cs-item-q{display:flex;gap:8px;font-size:13.5px;line-height:1.45;color:#0f172a;flex:1}
+.cs-item-q-body{display:flex;flex-direction:column;gap:4px;flex:1}
+.cs-item-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.cs-cls-badge{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.cs-cls-mand{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+.cs-cls-cond{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
+.cs-when{font-size:11.5px;color:#64748b}
+.cs-sl{font-weight:800;color:#64748b;min-width:20px}
+.cs-opt-group{display:inline-flex;gap:5px;flex-shrink:0}
+.cs-opt{border:1px solid #cbd5e1;background:#fff;color:#475569;border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.cs-opt.is-yes{background:#ecfdf5;border-color:#10b981;color:#065f46}
+.cs-opt.is-no{background:#fef2f2;border-color:#ef4444;color:#991b1b}
+.cs-opt.is-na{background:#f1f5f9;border-color:#64748b;color:#334155}
+.cs-opt.is-pending{background:#fffbeb;border-color:#f59e0b;color:#92400e}
+
+.cs-extra{margin-top:8px;padding-left:28px;display:flex;flex-direction:column;gap:6px}
+.cs-remark-req{font-size:11.5px;font-weight:700;color:#b91c1c}
+.cs-remark-input.is-missing,.cs-memo-input.is-missing{border-color:#ef4444;background:#fef2f2}
+
+.cs-memo-box{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.55;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px 14px;color:#0f172a;margin-top:10px}
+.cs-dup-alert{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.45}
+.cs-dup-ok{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}
+.cs-dup-warn{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+.cs-dup-info{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+
+.cs-print-sig{display:none;margin-top:24px;padding-top:16px;border-top:1px dashed #94a3b8;font-size:13px;color:#334155}
+
+@media (max-width:760px){
+  .cs-meta-grid,.cs-module-tabs{grid-template-columns:1fr}
+  .cs-item-top{flex-direction:column;align-items:stretch}
+  .cs-opt-group{display:grid;grid-template-columns:repeat(4,1fr)}
+  .cs-opt{text-align:center;padding:6px 4px}
+  .cs-extra{padding-left:0}
+}
+
+@media print{
+  .no-print,.ca-header .ca-top-actions,.ca-cross-link,.cs-module-tabs,.cs-draft-bar,.cs-privacy-banner{display:none!important}
+  body{background:#fff!important}
+  .cs-module-hidden,.cs-module-pane{display:block!important}
+  .cs-print-mod-heading{display:block!important}
+  .ca-card,.cs-stage{break-inside:avoid;box-shadow:none!important;border:1px solid #cbd5e1!important}
+  .cs-print-sig{display:flex!important;justify-content:space-between;gap:20px}
+  .cs-opt:not(.is-yes):not(.is-no):not(.is-na):not(.is-pending){opacity:.25}
+}
+
+
+/* === v215N: Clean, fast Clerk Scrutiny Checklist polish (Header, UI theme & ALL checklist items 100% preserved!) === */
+.cs-summary-bar {
+  border-radius: 14px !important;
+  border: 1px solid #ddd6fe !important;
+  background: #faf8ff !important;
+  padding: 12px 14px !important;
+  gap: 10px !important;
+}
+.cs-progress-track {
+  height: 8px !important;
+  border-radius: 999px !important;
+  background: #ede9fe !important;
+}
+.cs-progress-fill {
+  border-radius: 999px !important;
+}
+.cs-module-tabs {
+  gap: 6px !important;
+  padding: 4px !important;
+  border-radius: 12px !important;
+  background: #f5f3ff !important;
+  border: 1px solid #ede9fe !important;
+}
+.cs-mod-btn {
+  min-height: 40px !important;
+  border-radius: 9px !important;
+  font-weight: 700 !important;
+  font-size: 12.5px !important;
+}
+.cs-stage {
+  border-radius: 16px !important;
+  border: 1px solid #e2e8f0 !important;
+  overflow: hidden !important;
+}
+.cs-item {
+  border-radius: 12px !important;
+  border: 1px solid #e2e8f0 !important;
+  padding: 12px 14px !important;
+  margin-bottom: 10px !important;
+  background: #ffffff !important;
+  transition: border-color 0.15s ease, background 0.15s ease !important;
+}
+.cs-item-q {
+  font-size: 13.5px !important;
+  line-height: 1.48 !important;
+  font-weight: 600 !important;
+  color: #1e293b !important;
+}
+.cs-opt-group {
+  gap: 8px !important;
+  margin-top: 8px !important;
+}
+.cs-opt {
+  min-height: 40px !important;
+  min-width: 64px !important;
+  padding: 7px 12px !important;
+  border-radius: 10px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+}
+.cs-remark-input,
+.cs-memo-input,
+.cs-draft-select {
+  min-height: 40px !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
+}
+.cs-draft-btn {
+  min-height: 40px !important;
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+}
+@media (max-width: 640px) {
+  .cs-opt-group {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    width: 100% !important;
+  }
+  .cs-opt {
+    width: 100% !important;
+    min-height: 42px !important;
+    text-align: center !important;
+  }
+  .cs-item {
+    padding: 11px 12px !important;
+  }
+}
+
+
+/* === WBHS Care v216-G: Simple, Clean Scrutiny Checklist === */
+/* Remove blue localStorage disclaimer, yellow auto-rejection notice, draft bar, and ref form */
+.cs-privacy-banner,
+.cs-draft-bar {
+  display: none !important;
+}
+/* Keep ONLY first 3 fields: Claim Reference, Employee Name, Patient Name (used in Auto Deficiency Report!) */
+.cs-meta-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+@media (max-width: 900px) {
+  .cs-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 560px) {
+  .cs-meta-grid { grid-template-columns: 1fr !important; }
+}
+.cs-meta-grid > .cs-field:nth-child(4),
+.cs-meta-grid > .cs-field:nth-child(5),
+.cs-meta-grid > .cs-field:nth-child(6),
+.cs-meta-grid > .cs-field:nth-child(7),
+.cs-meta-grid > .cs-field:nth-child(9) {
+  display: none !important;
+}
+/* Hide red lock banner so Auto Deficiency Report is always clean & copyable */
+#csMemoLock, .cs-memo-lock, .cs-lock-bar {
+  display: none !important;
+}
+/* Hide yellow disclaimer box right before draft bar */
+.cs-privacy-banner + *,
+.ca-wrap .cs-disclaimer,
+#csModuleClerk > .cs-disclaimer,
+#csModuleClerk > div:first-child:has(.fa-circle-info) {
+  display: none !important;
+}
+/* Hide confusing double Memo/Remark input boxes when NOT marked NO (image_a5f1ba.png!) */
+.cs-item:not(.is-no):not(:has(.cs-opt.is-no)) .cs-memo-box,
+.cs-item:not(.is-no):not(:has(.cs-opt.is-no)) .cs-memo-input,
+.cs-item:not(.is-no):not(:has(.cs-opt.is-no)) .cs-remark-input,
+.cs-item:not(.is-no):not(:has(.cs-opt.is-no)) .cs-remark-req,
+.cs-item:not(.is-no):not(:has(.cs-opt.is-no)) .cs-extra {
+  display: none !important;
+}
+/* === WBHS Care v216-I: Clear NO feedback + clickable deficiency jump === */
+.cs-item.is-no {
+  border-color: #fca5a5 !important;
+  background: #fef2f2 !important;
+}
+.cs-item.is-yes {
+  border-color: #bbf7d0 !important;
+  background: #f0fdf4 !important;
+}
+.cs-status-deficiency {
+  cursor: pointer !important;
+  transition: transform 0.12s ease, box-shadow 0.12s ease !important;
+}
+.cs-status-deficiency:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 3px 10px rgba(220, 38, 38, 0.16) !important;
+}
+.cs-jump-def-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid #fca5a5;
+  background: #ffffff;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cs-jump-def-btn:hover {
+  background: #fee2e2;
+}
+/* Keep the clean status/summary bar visible at top */
+.ca-main-compact .cs-card:has(.cs-meta-grid) {
+  padding: 12px 16px !important;
+}
+
+
+/* === WBHS Care v216-J: Mode Picker, Info Modal, Unified 10-Stage Wizard === */
+.cs-module-tabs { display: none !important; }
+.cs-memo-input { display: none !important; }
+
+.ca-info-i-btn {
+  width: 30px; height: 30px; border-radius: 999px;
+  border: 1.5px solid #c4b5fd; background: #f5f3ff; color: #6d28d9;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; cursor: pointer; flex-shrink: 0;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.ca-info-i-btn:hover { background: #ede9fe; transform: scale(1.06); }
+
+.ca-info-modal {
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.ca-info-modal[hidden] { display: none !important; }
+.ca-info-dialog {
+  width: 100%; max-width: 480px; background: #fff;
+  border-radius: 16px; padding: 20px 22px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+  border: 1px solid #ede9fe;
+}
+
+.ca-mode-picker {
+  background: #fff; border: 1px solid #ede9fe; border-radius: 18px;
+  padding: 24px 20px; margin-bottom: 16px;
+  box-shadow: 0 4px 18px rgba(109, 40, 217, 0.06);
+}
+.ca-mode-picker[hidden] { display: none !important; }
+.ca-mode-picker-head { text-align: center; margin-bottom: 18px; }
+.ca-mode-picker-head h2 { margin: 0 0 6px; font-size: 20px; color: #0f172a; }
+.ca-mode-picker-head p { margin: 0; font-size: 13.5px; color: #64748b; }
+.ca-mode-picker-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+}
+@media (max-width: 640px) {
+  .ca-mode-picker-grid { grid-template-columns: 1fr; }
+}
+.ca-picker-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  text-align: left; padding: 18px 18px; border-radius: 16px;
+  border: 1.5px solid #e2e8f0; background: #fafaff; cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+}
+.ca-picker-card:hover {
+  border-color: #7c3aed; background: #fff;
+  box-shadow: 0 8px 24px rgba(109, 40, 217, 0.12); transform: translateY(-2px);
+}
+.ca-picker-card strong { font-size: 16px; color: #0f172a; }
+.ca-picker-card small { font-size: 12.5px; color: #64748b; line-height: 1.45; }
+.ca-picker-tag {
+  font-size: 11px; font-weight: 700; color: #6d28d9;
+  background: #f5f3ff; border: 1px solid #ddd6fe;
+  padding: 2px 9px; border-radius: 999px;
+}
+.ca-picker-icon {
+  width: 42px; height: 42px; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 18px; margin-bottom: 4px;
+}
+.ca-picker-icon.emp { background: #ede9fe; color: #6d28d9; }
+.ca-picker-icon.clerk { background: #dcfce7; color: #15803d; }
+
+.ca-active-mode-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px; background: #fff; border: 1px solid #ede9fe; border-radius: 14px;
+  padding: 10px 14px; margin-bottom: 14px; font-size: 13.5px; color: #334155;
+}
+.ca-active-mode-bar[hidden] { display: none !important; }
+.ca-switch-chip-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px; margin-top: 14px; padding: 12px 16px;
+  background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px;
+  font-size: 13px; color: #475569;
+}
+.ca-switch-chip-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 13px; border-radius: 999px;
+  border: 1px solid #ddd6fe; background: #f5f3ff; color: #6d28d9;
+  font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+.ca-switch-chip-btn:hover { background: #ede9fe; }
+
+.cs-wiz-stepper {
+  display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 12px;
+  -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+}
+.cs-wiz-pill {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; border-radius: 999px;
+  border: 1.5px solid #e2e8f0; background: #fff; color: #475569;
+  font-size: 12.5px; font-weight: 700; cursor: pointer;
+  transition: all 0.15s ease;
+}
+.cs-wiz-pill .cs-wiz-num {
+  width: 22px; height: 22px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #f1f5f9; color: #475569; font-size: 11px; font-weight: 800;
+}
+.cs-wiz-pill.is-active {
+  border-color: #16a34a; background: #16a34a; color: #fff;
+}
+.cs-wiz-pill.is-active .cs-wiz-num { background: #fff; color: #16a34a; }
+.cs-wiz-pill.is-done {
+  border-color: #16a34a; background: #f0fdf4; color: #166534;
+}
+.cs-wiz-pill.is-done .cs-wiz-num { background: #16a34a; color: #fff; }
+.cs-wiz-pill.is-no {
+  border-color: #dc2626; background: #fef2f2; color: #991b1b;
+}
+.cs-wiz-pill.is-no .cs-wiz-num { background: #dc2626; color: #fff; }
+
+.cs-wiz-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 14px; padding: 12px 14px; background: #faf8ff;
+  border: 1px solid #ede9fe; border-radius: 14px;
+}
+.cs-wiz-nav button[disabled] { opacity: 0.45; cursor: not-allowed; }
+.cs-wiz-pos { font-size: 12.5px; font-weight: 700; color: #6d28d9; }
+
+@keyframes csPulseRed {
+  0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+  70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+}
+.cs-pulse-focus { animation: csPulseRed 0.8s ease-out 2; }
+
+/* === WBHS Care v216-L: Remove redundant switch strips + Dim floating Up Arrow === */
+.ca-switch-chip-row { display: none !important; }
+#caScrollTopBtn {
+  position: fixed; right: 18px; bottom: 22px; z-index: 900;
+  width: 40px; height: 40px; border-radius: 999px;
+  border: 1px solid #cbd5e1; background: rgba(255, 255, 255, 0.85);
+  color: #475569; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 15px; cursor: pointer; opacity: 0.72;
+  transition: opacity 0.18s ease, transform 0.15s ease;
+}
+#caScrollTopBtn:hover { opacity: 1; transform: translateY(-2px); color: #6d28d9; border-color: #c4b5fd; }
+
+/* === WBHS Care v216-M: Hide Bill Review Helper & duplicate Open Inadmissible button === */
+.cs-card:has(#csBillText),
+#csDupCard { display: none !important; }
+#caMainPaneEmp .ca-inad-btn,
+#caMainPaneEmp .ca-alert-box a[href*="inadmissible"],
+#caMainPaneEmp .ca-alert-box button[onclick*="inadmissible"] { display: none !important; }
+
+.ca-card:has(#csBillText) { display: none !important; }
+
+/* === WBHS Care v216-O: Clean single-surface NO card (no double red box) === */
+.cs-no-hint {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 2px 0 4px !important;
+  color: #991b1b !important;
+  font-size: 12px !important;
+}
+
+/* === WBHS Care v219_G: Compact inline Y / N buttons on right side === */
+.cs-q-head,
+.cs-item-main,
+.cs-q-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+}
+.cs-opt-group {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: auto !important;
+  flex: 0 0 auto !important;
+  margin-top: 0 !important;
+}
+.cs-opt.cs-opt-yn {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 34px !important;
+  height: 32px !important;
+  padding: 0 9px !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.cs-item {
+  padding: 11px 12px !important;
+}

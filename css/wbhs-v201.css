@@ -1,0 +1,562 @@
+/* WBHS Care v201 — Unified Modal Header Buttons (Hospital & Doctor) + Hospital Rule Modal */
+
+/* Exact identical button sizes & spacing on Hospital & Doctor modals: i · ♡ · Share · × */
+#wbhsNewHospModal .wbhs-nhm-head-btns,
+#wbhsNewDocModal .wbhs-nhm-head-btns {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-wrap: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+#wbhsNewHospModal .wbhs-nhm-head-btn,
+#wbhsNewDocModal .wbhs-nhm-head-btn {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  background: rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
+  font-size: 14.5px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: transform 0.14s ease, background 0.14s ease, color 0.14s ease !important;
+}
+
+#wbhsNewHospModal .wbhs-nhm-head-btn:hover,
+#wbhsNewDocModal .wbhs-nhm-head-btn:hover {
+  background: rgba(255, 255, 255, 0.28) !important;
+}
+
+#wbhsNewHospModal .wbhs-nhm-head-btn:active,
+#wbhsNewDocModal .wbhs-nhm-head-btn:active {
+  transform: scale(0.93) !important;
+}
+
+#wbhsNewHospModal .wbhs-nhm-head-btn.is-saved,
+#wbhsNewDocModal .wbhs-nhm-head-btn.is-saved {
+  background: #ffffff !important;
+  color: #e11d48 !important;
+  border-color: #ffffff !important;
+}
+
+/* Align Doctor modal header cleanly on 2 rows like Hospital modal so all 4 buttons fit cleanly */
+#wbhsNewDocModal .wbhs-ndm-head {
+  display: grid !important;
+  grid-template-columns: 1fr auto !important;
+  align-items: center !important;
+  column-gap: 10px !important;
+  row-gap: 6px !important;
+}
+
+#wbhsNewDocModal .wbhs-ndm-head > div:nth-child(2) {
+  display: contents !important;
+}
+
+#wbhsNdmDept {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  justify-self: start !important;
+  margin: 0 !important;
+}
+
+#wbhsNewDocModal .wbhs-nhm-head-btns {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  align-self: center !important;
+}
+
+#wbhsNdmTitle {
+  grid-column: 1 / -1 !important;
+  grid-row: 2 !important;
+  width: 100% !important;
+  font-size: 21px !important;
+  line-height: 1.22 !important;
+  margin: 2px 0 0 !important;
+}
+
+#wbhsNdmQuals {
+  grid-column: 1 / -1 !important;
+  grid-row: 3 !important;
+  margin-top: 0 !important;
+}
+
+/* Public doctor like count badge inside Doctor modal */
+.wbhs-doc-like-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #fff1f2;
+  color: #be123c;
+  border: 1px solid #fecdd3;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+/* Hospital Rules Modal (#wbhsHospRuleModal) */
+#wbhsHospRuleModal .wbhs-hr-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+
+#wbhsHospRuleModal .wbhs-hr-card:last-of-type {
+  margin-bottom: 14px;
+}
+
+#wbhsHospRuleModal .wbhs-hr-card strong {
+  display: block;
+  font-size: 13.5px;
+  color: #2e1065;
+  margin-bottom: 4px;
+}
+
+#wbhsHospRuleModal .wbhs-hr-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #334155;
+}
+
+/* Claim Assistant drawer link */
+#morePop a.wbhs-drawer-ca-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.14s ease;
+}
+
+#morePop a.wbhs-drawer-ca-link:hover {
+  background: #f5f3ff;
+  color: #5b21b6;
+}
+
+#morePop a.wbhs-drawer-ca-link i {
+  width: 18px;
+  text-align: center;
+  color: #6d28d9;
+}
+
+/* v202 Fix: Keep navbar brand title crisp white on dark purple header */
+header .brand,
+header .brand:link,
+header .brand:visited,
+header .brand:hover,
+header .brand:focus,
+header .brand strong,
+header .brand > span > strong {
+  color: #ffffff !important;
+  text-decoration: none !important;
+}
+
+header .brand small,
+header .brand > span > small {
+  color: #e5d3f7 !important;
+}
+
+/* === v207 Smooth Zero-Refresh SPA Page Transition === */
+.page.active {
+  animation: wbhsSpaIn 0.16s ease;
+}
+@keyframes wbhsSpaIn {
+  from { opacity: 0.45; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+
+/* === v211 Identical Top-Right Info 'i' Button on BOTH Hospital & Doctor Pages === */
+#hospitalsPage .wbhs-hosp-hero-header,
+#doctorsPage .page-title {
+  position: relative !important;
+  padding-right: 58px !important;
+}
+#hospitalsPage .wbhs-info-i-btn,
+#doctorsPage .wbhs-info-i-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: absolute !important;
+  top: 14px !important;
+  right: 14px !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  border: 1px solid #ddd6fe !important;
+  background: #f5f3ff !important;
+  color: #5b21b6 !important;
+  font-size: 14px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  box-shadow: 0 2px 6px rgba(76, 29, 149, 0.08) !important;
+  z-index: 8 !important;
+  transition: background 0.15s ease, transform 0.15s ease !important;
+}
+#hospitalsPage .wbhs-info-i-btn:hover,
+#doctorsPage .wbhs-info-i-btn:hover {
+  background: #ede9fe !important;
+  transform: scale(1.04) !important;
+}
+
+
+
+
+
+/* === v214-clean3: Hide redundant Checklist/Print/Inadmissible in Rate Estimator via CSS ONLY (keeps JS 100% alive!) === */
+#ratesPage .wbhs-est-step-btn[data-step="3"],
+#ratesPage #tabInadmissibleBtn,
+#ratesPage #tabChecklistBtn,
+#ratesPage #openInadQuickBtn,
+#ratesPage #inadQuickModal,
+#ratesPage #printModal,
+#ratesPage #printProfileHeader,
+#ratesPage #printFooterDisclaimer {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+
+/* === v215 P0/P1: Mobile sticky summary above bottom nav + larger touch targets === */
+#mobileStickyBar {
+  bottom: 70px !important;
+  z-index: 1550 !important;
+}
+#ratesPage button.qty-btn,
+#ratesPage button[aria-label*="Increase" i],
+#ratesPage button[aria-label*="Decrease" i] {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  font-size: 16px !important;
+}
+
+
+/* === v215L: Unified clean Rate Estimator UX + single 'i' All Rules button (ZERO feature loss) === */
+#ratesPage .page-title {
+  position: relative !important;
+  padding-right: 46px !important;
+}
+#ratesPage #wbhsRatesRulesInfoBtn {
+  position: absolute !important;
+  top: 10px !important;
+  right: 10px !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  border: 1px solid #ddd6fe !important;
+  background: #f5f3ff !important;
+  color: #5b21b6 !important;
+  font-size: 14px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  box-shadow: 0 2px 6px rgba(76, 29, 149, 0.08) !important;
+  z-index: 8 !important;
+  transition: background 0.15s ease, transform 0.15s ease !important;
+}
+#ratesPage #wbhsRatesRulesInfoBtn:hover {
+  background: #ede9fe !important;
+  transform: scale(1.04) !important;
+}
+
+#wbhsRatesRulesModal {
+  position: fixed;
+  inset: 0;
+  z-index: 2600;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(3px);
+}
+#wbhsRatesRulesModal.open {
+  display: flex;
+}
+#wbhsRatesRulesModal .wbhs-rr-card {
+  width: 100%;
+  max-width: 480px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid #ede9fe;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+  padding: 18px 18px 16px;
+  font-family: inherit;
+  color: #1e293b;
+}
+#wbhsRatesRulesModal .wbhs-rr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+#wbhsRatesRulesModal .wbhs-rr-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #4c1d95;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#wbhsRatesRulesModal .wbhs-rr-lang {
+  display: inline-flex;
+  background: #f5f3ff;
+  border: 1px solid #ddd6fe;
+  border-radius: 999px;
+  padding: 2px;
+}
+#wbhsRatesRulesModal .wbhs-rr-lang button {
+  border: 0;
+  background: transparent;
+  color: #5b21b6;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+#wbhsRatesRulesModal .wbhs-rr-lang button.active {
+  background: #5b21b6;
+  color: #fff;
+}
+#wbhsRatesRulesModal .wbhs-rr-item {
+  border: 1px solid #ede9fe;
+  background: #faf8ff;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+#wbhsRatesRulesModal .wbhs-rr-item strong {
+  color: #4c1d95;
+  display: block;
+  margin-bottom: 2px;
+  font-size: 12.5px;
+}
+#wbhsRatesRulesModal .wbhs-rr-close {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #5b21b6;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+/* Turn vertical edge-overlapping #wbhsEstCartBar into a clean horizontal floating pill */
+#wbhsEstCartBar {
+  top: auto !important;
+  bottom: 126px !important;
+  right: 12px !important;
+  transform: none !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+  border-radius: 999px !important;
+  padding: 9px 15px !important;
+  box-shadow: 0 8px 22px rgba(91, 33, 182, 0.28) !important;
+  z-index: 1560 !important;
+}
+#wbhsEstCartBar .wbhs-cart-tab-lbl {
+  writing-mode: horizontal-tb !important;
+  transform: none !important;
+  font-size: 12px !important;
+  letter-spacing: 0.01em !important;
+  white-space: nowrap !important;
+}
+#wbhsEstCartBar .wbhs-cart-tab-amt {
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  background: rgba(255, 255, 255, 0.2) !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+}
+
+/* Clean step bar & calm spacing */
+#ratesPage #wbhsEstStepBar {
+  background: #f5f3ff !important;
+  border: 1px solid #ede9fe !important;
+  border-radius: 14px !important;
+  padding: 5px !important;
+  gap: 6px !important;
+}
+#ratesPage .wbhs-est-step-btn {
+  border-radius: 10px !important;
+  font-size: 12.5px !important;
+  padding: 8px 10px !important;
+  transition: all 0.15s ease !important;
+}
+#ratesPage .wbhs-est-step-btn[data-step="all"] {
+  opacity: 0.85 !important;
+  font-weight: 600 !important;
+}
+
+@media (max-width: 640px) {
+  #ratesPage #estimatorSection > div:first-child {
+    padding: 8px 10px !important;
+    margin-bottom: 10px !important;
+    gap: 6px !important;
+    border-radius: 12px !important;
+  }
+  #ratesPage #estimatorSection .wbhs-claim-bridge,
+  #ratesPage div[style*="justify-content:space-between"][style*="border:1px solid #ede9fe"] {
+    padding: 8px 10px !important;
+    gap: 6px !important;
+    margin-bottom: 10px !important;
+    border-radius: 12px !important;
+  }
+  #ratesPage div[style*="justify-content:space-between"][style*="border:1px solid #ede9fe"] > span {
+    display: none !important;
+  }
+  #ratesPage div[style*="justify-content:space-between"][style*="border:1px solid #ede9fe"] > div {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+  }
+  #ratesPage div[style*="justify-content:space-between"][style*="border:1px solid #ede9fe"] button {
+    width: 100% !important;
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+  }
+  #ratesPage #estAdmissionDate,
+  #ratesPage #hospSearchInput,
+  #ratesPage #rateSearchInput {
+    min-height: 44px !important;
+    font-size: 14px !important;
+  }
+  #ratesPage .wbhs-est-nav-row {
+    gap: 8px !important;
+    margin-top: 12px !important;
+  }
+  #ratesPage .wbhs-est-nav-btn {
+    min-height: 44px !important;
+    border-radius: 12px !important;
+    font-size: 13.5px !important;
+  }
+}
+
+#ratesPage #estimatorSection {
+  padding-bottom: 110px !important;
+}
+
+
+/* === v219X Fix: Equal specificity clean borderless header icons on BOTH Hospital & Doctor modals + Dept info top-right === */
+#wbhsNewHospModal .wbhs-nhm-head-btns,
+#wbhsNewDocModal .wbhs-nhm-head-btns,
+.wbhs-nhm-head-btns {
+  gap: 4px !important;
+}
+#wbhsNewHospModal .wbhs-nhm-head-btn,
+#wbhsNewDocModal .wbhs-nhm-head-btn,
+.wbhs-nhm-head-btn {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: rgba(255, 255, 255, 0.94) !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+}
+#wbhsNewHospModal .wbhs-nhm-head-btn:hover,
+#wbhsNewDocModal .wbhs-nhm-head-btn:hover,
+.wbhs-nhm-head-btn:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: none !important;
+}
+#wbhsNewHospModal .wbhs-nhm-head-btn.is-saved,
+#wbhsNewDocModal .wbhs-nhm-head-btn.is-saved,
+.wbhs-nhm-head-btn.is-saved {
+  background: transparent !important;
+  border: none !important;
+  color: #fb7185 !important;
+}
+#departmentsPage .page-title {
+  position: relative !important;
+  padding-right: 48px !important;
+}
+#departmentsPage .page-title .wbhs-dept-info-btn,
+#departmentsPage .page-title button[aria-label*="Info" i],
+#departmentsPage .page-title button[title*="Info" i] {
+  position: absolute !important;
+  top: 0 !important;
+  right: 0 !important;
+}
+
+
+/* === v220A No-Blink Rate Estimator === */
+#ratesPage.active {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+.wv216-selected-hosp {
+  min-height: 76px;
+}
+
+
+/* === v220B Zero-Blink / Zero-Shake Fix (Hospitals, Doctors, Rates & Modals) === */
+html {
+  scrollbar-gutter: stable;
+}
+#hospitalsPage.active,
+#doctorsPage.active,
+#ratesPage.active {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+#wbhsNewHospModal,
+#wbhsNewDocModal {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(15, 23, 42, 0.62) !important;
+}
+#wbhsNewHospModal .wbhs-nhm-sheet,
+#wbhsNewDocModal .wbhs-ndm-sheet {
+  animation: none !important;
+  will-change: auto !important;
+}
+#wbhsNewHospModal .wbhs-nhm-dept-chip:hover,
+#wbhsNewDocModal .wbhs-ndm-affil-card:hover {
+  transform: none !important;
+}

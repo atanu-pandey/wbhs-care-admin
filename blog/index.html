@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>WBHS Blog &amp; Guides — My Health Mentor</title>
+  <meta name="description" content="Independent WBHS guides, cashless claim tips, government order explainers, and West Bengal Health Scheme updates in English &amp; বাংলা." />
+  <link rel="canonical" href="https://www.myhealthmentor.in/blog/" />
+  <link rel="icon" type="image/png" href="/icon-192.png?v=133" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    :root{
+      --brand:#4c1d95;--brand-2:#6d28d9;--soft:#f5f3ff;--line:#e5e7eb;
+      --ink:#0f172a;--muted:#475569;--subtle:#64748b;--bg:#f8f7fc;--card:#fff;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+    .topbar{position:sticky;top:0;z-index:50;background:linear-gradient(135deg,#3b0764,#4c1d95 55%,#6d28d9);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+    .brand img{width:34px;height:34px;border-radius:9px;object-fit:cover}
+    .brand b{font-size:15.5px;display:block;line-height:1.1}
+    .brand small{font-size:11px;opacity:.88;display:block}
+    .back-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);color:#fff;text-decoration:none;font-size:12.5px;font-weight:700;white-space:nowrap}
+    .wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+    .hero{background:var(--card);border:1px solid #ddd6fe;border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 4px 18px rgba(30,27,75,.05)}
+    .hero h1{margin:0 0 6px;font-size:24px;color:var(--brand)}
+    .hero p{margin:0;color:var(--muted);font-size:14.5px}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .controls input{flex:1;min-width:200px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:12px;font:inherit;font-size:14px}
+    .chip{border:1px solid #ddd6fe;background:var(--soft);color:var(--brand);padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer}
+    .chip.active{background:var(--brand-2);border-color:var(--brand-2);color:#fff}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    @media(max-width:720px){.grid{grid-template-columns:1fr}}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease;text-decoration:none;color:inherit}
+    .card:hover{transform:translateY(-2px);border-color:#c4b5fd;box-shadow:0 10px 24px rgba(76,29,149,.09)}
+    .card-cover{width:100%;height:175px;object-fit:cover;background:#ede9fe}
+    .card-body{padding:15px;display:flex;flex-direction:column;gap:8px;flex:1}
+    .meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--subtle);font-weight:600}
+    .pill{padding:2px 8px;border-radius:999px;background:#ede9fe;color:var(--brand);font-size:11px;font-weight:700}
+    .card h2{margin:0;font-size:17px;line-height:1.3;color:var(--ink)}
+    .card p{margin:0;font-size:13.5px;color:var(--muted);flex:1}
+    .card-foot{display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid #f1f5f9;font-size:12px;color:var(--subtle);font-weight:600}
+    .reader{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 6px 22px rgba(30,27,75,.06)}
+    @media(max-width:600px){.reader{padding:18px 15px}}
+    .reader-cover{width:100%;max-height:360px;object-fit:cover;border-radius:12px;margin:12px 0 18px;background:#ede9fe}
+    .reader h1{margin:8px 0 10px;font-size:26px;line-height:1.25;color:var(--ink)}
+    .article{font-size:15.5px;line-height:1.75;color:#1e293b}
+    .article h1,.article h2,.article h3{color:var(--brand);margin:20px 0 8px;line-height:1.3}
+    .article p{margin:0 0 12px}
+    .article ul{margin:0 0 14px;padding-left:22px}
+    .article li{margin-bottom:6px}
+    .article code{background:#f1f5f9;padding:2px 6px;border-radius:6px;font-size:13.5px}
+    .article a{color:var(--brand-2);font-weight:600}
+    .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+    .tag{font-size:11.5px;padding:3px 9px;border-radius:999px;background:#f1f5f9;color:#475569;font-weight:600}
+    .actions-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+    .like-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;border:1.5px solid #ddd6fe;background:#fff;color:var(--brand);font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s ease}
+    .like-btn.liked{background:#6d28d9;border-color:#6d28d9;color:#fff}.like-btn.liked i{color:#fde047}.like-btn:disabled{opacity:.65;cursor:wait}.like-err{width:100%;margin-top:6px;font-size:12px;font-weight:600;color:#b91c1c}
+    .share-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+    .empty{background:var(--card);border:1px dashed #cbd5e1;border-radius:16px;padding:30px 18px;text-align:center;color:var(--muted)}
+    footer{text-align:center;padding:18px 16px 32px;font-size:12px;color:var(--subtle)}
+    .disclaimer{max-width:700px;margin:0 auto 6px}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <img src="/icon-192.png?v=133" alt="My Health Mentor" />
+      <span><b>My Health Mentor</b><small>WBHS Care Blog &amp; Guides</small></span>
+    </a>
+    <a class="back-pill" id="topBackBtn" href="/"><i class="fa-solid fa-arrow-left"></i> Home</a>
+  </header>
+
+  <main class="wrap" id="app">
+    <div class="empty"><i class="fa-solid fa-spinner fa-spin"></i> Loading WBHS Blog…</div>
+  </main>
+
+  <footer>
+    <p class="disclaimer">Independent WBHS guide (not a Govt portal). Always verify official orders &amp; claim eligibility with your DDO/HOO or empanelled hospital.</p>
+    <p><a href="/" style="color:#4c1d95;font-weight:700;text-decoration:none">Home</a> · <a href="/wbhs-orders/" style="color:#4c1d95;font-weight:700;text-decoration:none">Circulars</a> · <a href="/wbhs-hospitals/" style="color:#4c1d95;font-weight:700;text-decoration:none">Hospitals</a> · <a href="/wbhs-rates/" style="color:#4c1d95;font-weight:700;text-decoration:none">Rate Estimator</a></p>
+  </footer>
+
+  <script>
+  (() => {
+    "use strict";
+    const API_BASE = "https://hvlrclvfqyvsksurnnur.supabase.co";
+    const API_KEY = "sb_publishable_jqm-5umQuCeex6qe_kF-vg_p3wvmISh";
+    const VISITOR_KEY = "wbhs_blog_visitor_uuid_v1";
+    const LIKED_KEY = "wbhs_blog_liked_slugs_v1";
+
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString("en-IN", { day:"2-digit", month:"short", year:"numeric" }) : "";
+    const langLabel = (l) => l === "bn" ? "বাংলা" : (l === "both" ? "EN + বাংলা" : "EN");
+
+    let memVisitorUuid = "";
+    function generateVisitorUuid() {
+      if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+        return crypto.randomUUID();
+      }
+      if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+        const bytes = new Uint8Array(16);
+        crypto.getRandomValues(bytes);
+        bytes[6] = (bytes[6] & 0x0f) | 0x40;
+        bytes[8] = (bytes[8] & 0x3f) | 0x80;
+        const hex = Array.from(bytes, (x) => x.toString(16).padStart(2, "0")).join("");
+        return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+      }
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+        const r = Math.random() * 16 | 0;
+        return (c === "x" ? r : (r & 0x3 | 0x8)).toString(16);
+      });
+    }
+    function getVisitorUuid() {
+      const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      try {
+        let id = localStorage.getItem(VISITOR_KEY);
+        if (!id || !uuidRe.test(id)) {
+          id = memVisitorUuid || generateVisitorUuid();
+          localStorage.setItem(VISITOR_KEY, id);
+        }
+        memVisitorUuid = id;
+        return id;
+      } catch (_) {
+        if (!memVisitorUuid) memVisitorUuid = generateVisitorUuid();
+        return memVisitorUuid;
+      }
+    }
+
+    function getLikedMap() {
+      try { return JSON.parse(localStorage.getItem(LIKED_KEY) || "{}") || {}; } catch (_) { return {}; }
+    }
+    function setLikedMap(m) {
+      try { localStorage.setItem(LIKED_KEY, JSON.stringify(m)); } catch (_) {}
+    }
+
+    function renderMarkdown(md) {
+      const lines = esc(md || "").split(/\r?\n/);
+      let out = "", inUl = false;
+      const inline = (s) => s
+        .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*(.+?)\*/g, "<em>$1</em>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>");
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) { if (inUl) { out += "</ul>"; inUl = false; } continue; }
+        if (line.startsWith("### ")) { if (inUl) { out += "</ul>"; inUl = false; } out += "<h3>" + inline(line.slice(4)) + "</h3>"; }
+        else if (line.startsWith("## ")) { if (inUl) { out += "</ul>"; inUl = false; } out += "<h2>" + inline(line.slice(3)) + "</h2>"; }
+        else if (line.startsWith("# ")) { if (inUl) { out += "</ul>"; inUl = false; } out += "<h1>" + inline(line.slice(2)) + "</h1>"; }
+        else if (/^[-*]\s+/.test(line)) { if (!inUl) { out += "<ul>"; inUl = true; } out += "<li>" + inline(line.replace(/^[-*]\s+/, "")) + "</li>"; }
+        else { if (inUl) { out += "</ul>"; inUl = false; } out += "<p>" + inline(line) + "</p>"; }
+      }
+      if (inUl) out += "</ul>";
+      return out;
+    }
+
+    async function restGet(path) {
+      const r = await fetch(`${API_BASE}/rest/v1/${path}`, {
+        headers: { apikey: API_KEY, Accept: "application/json" }
+      });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }
+
+    async function rpcPost(name, body) {
+      const r = await fetch(`${API_BASE}/rest/v1/rpc/${name}`, {
+        method: "POST",
+        headers: { apikey: API_KEY, "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }
+
+    const params = new URLSearchParams(location.search);
+    const pathMatch = location.pathname.match(/^\/blog\/([^\/]+)\/?$/);
+    const pathSlug = pathMatch && pathMatch[1] !== "index.html" ? decodeURIComponent(pathMatch[1]) : "";
+    const slug = (pathSlug || params.get("slug") || "").trim();
+    const app = document.getElementById("app");
+    const backBtn = document.getElementById("topBackBtn");
+
+    async function showList() {
+      let all = [];
+      try {
+        all = await restGet("admin_blog_posts?select=blog_post_id,slug,title,excerpt,language,category,tags,cover_image_url,author_name,published_at&status=eq.published&order=published_at.desc&limit=60");
+      } catch (_) {
+        app.innerHTML = '<div class="empty"><b>Unable to load articles right now.</b><br/>Please check your connection and refresh.</div>';
+        return;
+      }
+      const cats = Array.from(new Set(all.map((p) => p.category).filter(Boolean)));
+      let activeCat = "", query = "";
+
+      function draw() {
+        const list = all.filter((p) => {
+          if (activeCat && p.category !== activeCat) return false;
+          if (query) {
+            const hay = [p.title, p.excerpt, p.category, (p.tags || []).join(" ")].join(" ").toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        });
+        const cardsHtml = list.length ? `<div class="grid">${list.map((p) => `
+          <a class="card" href="/blog/${encodeURIComponent(p.slug)}/">
+            ${p.cover_image_url ? `<img class="card-cover" src="${esc(p.cover_image_url)}" alt="${esc(p.title)}" loading="lazy" />` : ""}
+            <div class="card-body">
+              <div class="meta">
+                ${p.category ? `<span class="pill">${esc(p.category)}</span>` : ""}
+                <span>${esc(langLabel(p.language))}</span>
+                ${p.published_at ? `<span>· ${fmtDate(p.published_at)}</span>` : ""}
+              </div>
+              <h2>${esc(p.title)}</h2>
+              <p>${esc(p.excerpt || "")}</p>
+              <div class="card-foot">
+                <span>${esc(p.author_name || "My Health Mentor")}</span>
+                <span style="color:#6d28d9">Read →</span>
+              </div>
+            </div>
+          </a>
+        `).join("")}</div>` : `<div class="empty">${all.length ? "No articles match your filter." : "New WBHS guides &amp; explainers are coming soon."}</div>`;
+
+        app.innerHTML = `
+          <section class="hero">
+            <h1>WBHS Blog &amp; Guides</h1>
+            <p>Easy-to-read explainers on cashless hospitalization, reimbursement claims, room rent rules, and recent West Bengal Health Scheme orders.</p>
+            <div class="controls">
+              <input type="search" id="blogQ" value="${esc(query)}" placeholder="Search guides (e.g. cashless, OPD, pension)…" />
+            </div>
+            ${cats.length ? `<div class="controls" style="margin-top:10px">
+              <button type="button" class="chip ${activeCat === "" ? "active" : ""}" data-cat="">All</button>
+              ${cats.map((c) => `<button type="button" class="chip ${activeCat === c ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}
+            </div>` : ""}
+          </section>
+          ${cardsHtml}
+        `;
+        const qEl = document.getElementById("blogQ");
+        if (qEl) {
+          qEl.addEventListener("input", () => { query = qEl.value.trim().toLowerCase(); draw(); document.getElementById("blogQ")?.focus(); });
+        }
+        app.querySelectorAll("[data-cat]").forEach((btn) => {
+          btn.onclick = () => { activeCat = btn.dataset.cat; draw(); };
+        });
+      }
+      draw();
+    }
+
+    async function showPost(s) {
+      backBtn.href = "/blog/";
+      backBtn.innerHTML = '<i class="fa-solid fa-arrow-left"></i> All Posts';
+      let rows = [];
+      try {
+        rows = await restGet(`admin_blog_posts?select=*&status=eq.published&slug=eq.${encodeURIComponent(s)}&limit=1`);
+      } catch (_) {}
+      const p = rows && rows[0];
+      if (!p) {
+        app.innerHTML = '<div class="empty"><b>Article not found.</b><br/><br/><a href="/blog/" style="color:#6d28d9;font-weight:700">← Back to WBHS Blog</a></div>';
+        return;
+      }
+      // Dynamic SEO tags + Open Graph + JSON-LD BlogPosting
+      const seoTitle = (p.seo_title || p.title) + " — My Health Mentor";
+      const seoDesc = p.meta_description || p.excerpt || "";
+      const canonicalUrl = p.canonical_url || `https://www.myhealthmentor.in/blog/${encodeURIComponent(p.slug)}/`;
+      document.title = seoTitle;
+      const setMeta = (attr, key, val) => {
+        if (!val) return;
+        let el = document.querySelector(`meta[${attr}="${key}"]`);
+        if (!el) { el = document.createElement("meta"); el.setAttribute(attr, key); document.head.appendChild(el); }
+        el.setAttribute("content", val);
+      };
+      setMeta("name", "description", seoDesc);
+      setMeta("property", "og:type", "article");
+      setMeta("property", "og:title", p.seo_title || p.title);
+      setMeta("property", "og:description", seoDesc);
+      setMeta("property", "og:url", canonicalUrl);
+      if (p.cover_image_url) setMeta("property", "og:image", p.cover_image_url);
+      setMeta("name", "twitter:card", p.cover_image_url ? "summary_large_image" : "summary");
+      setMeta("name", "twitter:title", p.seo_title || p.title);
+      setMeta("name", "twitter:description", seoDesc);
+      const canon = document.querySelector('link[rel="canonical"]');
+      if (canon) canon.setAttribute("href", canonicalUrl);
+      let ld = document.getElementById("blogJsonLd");
+      if (!ld) { ld = document.createElement("script"); ld.id = "blogJsonLd"; ld.type = "application/ld+json"; document.head.appendChild(ld); }
+      ld.textContent = JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        headline: p.title,
+        description: seoDesc,
+        url: canonicalUrl,
+        datePublished: p.published_at || undefined,
+        dateModified: p.updated_at || p.published_at || undefined,
+        author: { "@type": "Organization", name: p.author_name || "My Health Mentor" },
+        publisher: { "@type": "Organization", name: "My Health Mentor", url: "https://www.myhealthmentor.in/" },
+        image: p.cover_image_url || undefined
+      });
+
+      const likedMap = getLikedMap();
+      let isLiked = !!likedMap[p.blog_post_id];
+      let likeCount = 0;
+
+      app.innerHTML = `
+        <article class="reader">
+          <div class="meta">
+            ${p.category ? `<span class="pill">${esc(p.category)}</span>` : ""}
+            <span>${esc(langLabel(p.language))}</span>
+            ${p.published_at ? `<span>· ${fmtDate(p.published_at)}</span>` : ""}
+            <span>· ${esc(p.author_name || "My Health Mentor")}</span>
+          </div>
+          <h1>${esc(p.title)}</h1>
+          ${p.cover_image_url ? `<img class="reader-cover" src="${esc(p.cover_image_url)}" alt="${esc(p.title)}" />` : ""}
+          <div class="article">${renderMarkdown(p.content_markdown || "")}</div>
+          ${Array.isArray(p.tags) && p.tags.length ? `<div class="tags">${p.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join("")}</div>` : ""}
+          <div class="actions-bar">
+            <button type="button" id="likeBtn" class="like-btn ${isLiked ? "liked" : ""}" aria-pressed="${isLiked ? "true" : "false"}">
+              <i class="fa-${isLiked ? "solid" : "regular"} fa-star" aria-hidden="true"></i>
+              <span id="likeLbl">${isLiked ? "Starred" : "Star"}</span>
+              <span id="likeCnt">…</span>
+            </button>
+            <button type="button" id="shareBtn" class="share-btn"><i class="fa-solid fa-share-nodes"></i> Share</button>
+            <a href="/blog/" class="share-btn" style="text-decoration:none;margin-left:auto">← More Guides</a>
+            <div id="likeErr" class="like-err" role="alert" hidden></div>
+          </div>
+        </article>
+      `;
+
+      const likeBtn = document.getElementById("likeBtn");
+      const likeLbl = document.getElementById("likeLbl");
+      const likeCnt = document.getElementById("likeCnt");
+      const likeErr = document.getElementById("likeErr");
+      let likeBusy = false;
+      const showLikeErr = (msg) => {
+        if (!likeErr) return;
+        likeErr.textContent = msg || "";
+        likeErr.hidden = !msg;
+      };
+      const renderLike = () => {
+        likeBtn.classList.toggle("liked", isLiked);
+        likeBtn.setAttribute("aria-pressed", isLiked ? "true" : "false");
+        likeBtn.querySelector("i").className = `fa-${isLiked ? "solid" : "regular"} fa-star`;
+        likeLbl.textContent = isLiked ? "Starred" : "Star";
+        likeCnt.textContent = `(${likeCount})`;
+      };
+
+      try {
+        const cnt = await rpcPost("get_blog_post_like_count", { p_blog_post_id: p.blog_post_id });
+        likeCount = Number(cnt || 0);
+        renderLike();
+      } catch (_) {
+        likeCnt.textContent = "(—)";
+        showLikeErr("Could not load star count right now.");
+      }
+
+      likeBtn.onclick = async () => {
+        if (likeBusy) return;
+        likeBusy = true;
+        likeBtn.disabled = true;
+        showLikeErr("");
+        try {
+          const res = await rpcPost("toggle_blog_post_like", {
+            p_blog_post_id: p.blog_post_id,
+            p_visitor_token: getVisitorUuid()
+          });
+          const row = Array.isArray(res) ? res[0] : res;
+          if (!row || typeof row.liked === "undefined") {
+            throw new Error("Unexpected response");
+          }
+          isLiked = !!row.liked;
+          likeCount = Number(row.like_count ?? likeCount);
+          const m = getLikedMap();
+          if (isLiked) m[p.blog_post_id] = true; else delete m[p.blog_post_id];
+          setLikedMap(m);
+          renderLike();
+        } catch (_) {
+          showLikeErr("Could not update your star right now. Please try again.");
+        } finally {
+          likeBusy = false;
+          likeBtn.disabled = false;
+        }
+      };
+
+      document.getElementById("shareBtn").onclick = async () => {
+        const shareUrl = location.href;
+        if (navigator.share) {
+          try { await navigator.share({ title: p.title, text: p.excerpt || p.title, url: shareUrl }); return; } catch (_) {}
+        }
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          document.getElementById("shareBtn").innerHTML = '<i class="fa-solid fa-check"></i> Link Copied';
+          setTimeout(() => { document.getElementById("shareBtn").innerHTML = '<i class="fa-solid fa-share-nodes"></i> Share'; }, 1800);
+        } catch (_) {}
+      };
+    }
+
+    if (slug) showPost(slug); else showList();
+  })();
+  </script>
+</body>
+</html>

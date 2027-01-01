@@ -1,0 +1,1391 @@
+/* WBHS Claim Assistant — Lazy-loaded stylesheet for /wbhs-claim-assistant/ */
+:root {
+  --ca-brand: #5b21b6;
+  --ca-brand-2: #7c3aed;
+  --ca-brand-soft: #f5f3ff;
+  --ca-brand-line: #ddd6fe;
+  --ca-ink: #0f172a;
+  --ca-muted: #475569;
+  --ca-subtle: #64748b;
+  --ca-bg: #f8f6ff;
+  --ca-card: #ffffff;
+  --ca-line: #e9e3f7;
+  --ca-ok: #047857;
+  --ca-ok-bg: #ecfdf5;
+  --ca-warn: #b45309;
+  --ca-warn-bg: #fffbeb;
+  --ca-bad: #be123c;
+  --ca-bad-bg: #fff1f2;
+  --ca-shadow: 0 10px 30px rgba(76, 29, 149, 0.08);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+.ca-spa-scope {
+  background: #f5f3fa;
+  color: var(--ca-ink);
+  font-family: 'Inter', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 70vh;
+  padding-bottom: 40px;
+}
+
+.ca-spa-scope a { color: var(--ca-brand); }
+
+/* Header */
+.ca-header {
+  background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 60%, #7c3aed 100%);
+  color: #fff;
+  padding: 18px 16px 26px;
+}
+
+.ca-wrap {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.ca-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.ca-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 14.5px;
+}
+
+.ca-brand img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.ca-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ca-lang-pill {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  padding: 2px;
+}
+
+.ca-lang-btn {
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.88);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.ca-lang-btn.active {
+  background: #fff;
+  color: var(--ca-brand);
+}
+
+.ca-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #fff;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.ca-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.ca-header h1 {
+  margin: 0 0 8px;
+  font-size: clamp(23px, 4vw, 33px);
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.ca-lead {
+  margin: 0;
+  font-size: 14.5px;
+  color: #ede9fe;
+  max-width: 720px;
+}
+
+/* Main */
+.ca-main {
+  padding: 18px 16px 48px;
+}
+
+/* Tabs */
+.ca-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid var(--ca-line);
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: var(--ca-shadow);
+  margin: -34px 0 18px;
+  position: relative;
+  z-index: 2;
+}
+
+.ca-tab {
+  border: 0;
+  background: transparent;
+  color: var(--ca-muted);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 11px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.16s ease;
+}
+
+.ca-tab.active {
+  background: linear-gradient(135deg, var(--ca-brand), var(--ca-brand-2));
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(91, 33, 182, 0.24);
+}
+
+.ca-panel[hidden] { display: none !important; }
+
+/* Card */
+.ca-card {
+  background: var(--ca-card);
+  border: 1px solid var(--ca-line);
+  border-radius: 18px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 16px rgba(76, 29, 149, 0.04);
+}
+
+.ca-card h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #2e1065;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ca-card-sub {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  color: var(--ca-subtle);
+}
+
+/* HOO / DDO Search-Only Bar */
+.ca-search-box {
+  position: relative;
+}
+
+.ca-search-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border: 2px solid var(--ca-brand-line);
+  border-radius: 14px;
+  padding: 10px 14px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ca-search-input-wrap:focus-within {
+  border-color: var(--ca-brand-2);
+  box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.12);
+}
+
+.ca-search-input-wrap i.ca-search-ico {
+  color: var(--ca-brand-2);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.ca-search-input-wrap input {
+  border: 0;
+  outline: none;
+  width: 100%;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ca-ink);
+  background: transparent;
+}
+
+.ca-clear-btn {
+  border: 0;
+  background: #f1f5f9;
+  color: #475569;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ca-clear-btn[hidden] { display: none !important; }
+
+.ca-search-hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--ca-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+/* Typeahead Dropdown */
+.ca-dropdown {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  background: #fff;
+  border: 1px solid var(--ca-brand-line);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+  max-height: 360px;
+  overflow-y: auto;
+  z-index: 30;
+}
+
+.ca-dropdown[hidden] { display: none !important; }
+
+.ca-dd-item {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid #f1f5f9;
+  background: #fff;
+  padding: 12px 14px;
+  cursor: pointer;
+  font: inherit;
+  display: block;
+  transition: background 0.12s ease;
+}
+
+.ca-dd-item:last-child { border-bottom: 0; }
+.ca-dd-item:hover, .ca-dd-item.is-active { background: var(--ca-brand-soft); }
+
+.ca-dd-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ca-ink);
+  margin-bottom: 3px;
+}
+
+.ca-dd-meta {
+  font-size: 12px;
+  color: var(--ca-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ca-code-chip {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: #ede9fe;
+  color: var(--ca-brand);
+  font-weight: 700;
+  font-size: 11.5px;
+}
+
+.ca-dd-empty {
+  padding: 16px;
+  font-size: 13.5px;
+  color: var(--ca-subtle);
+  text-align: center;
+}
+
+/* Detail Card */
+.ca-detail-card {
+  margin-top: 16px;
+  border: 1.5px solid var(--ca-brand-line);
+  background: linear-gradient(180deg, #faf8ff 0%, #ffffff 34%);
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.ca-detail-card[hidden] { display: none !important; }
+
+.ca-detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.ca-detail-head h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #2e1065;
+  line-height: 1.28;
+}
+
+.ca-detail-dept {
+  font-size: 12.5px;
+  color: var(--ca-muted);
+  font-weight: 600;
+  margin-top: 3px;
+}
+
+.ca-close-card {
+  border: 1px solid var(--ca-line);
+  background: #fff;
+  color: var(--ca-muted);
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ca-code-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ca-code-box {
+  background: #fff;
+  border: 1px solid var(--ca-brand-line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ca-code-box small {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ca-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.ca-code-box strong {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ca-brand);
+  letter-spacing: 0.02em;
+}
+
+.ca-copy-btn {
+  border: 1px solid var(--ca-brand-line);
+  background: var(--ca-brand-soft);
+  color: var(--ca-brand);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ca-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ca-kv {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  padding: 9px 12px;
+}
+
+.ca-kv small {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ca-subtle);
+  margin-bottom: 2px;
+}
+
+.ca-kv div {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ca-ink);
+  word-break: break-word;
+}
+
+/* On-demand contact section */
+.ca-contact-box {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.ca-contact-box.is-revealed {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.ca-contact-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ca-contact-note {
+  font-size: 12.5px;
+  color: #78350f;
+  margin: 0;
+}
+
+.ca-contact-box.is-revealed .ca-contact-note {
+  color: #065f46;
+}
+
+.ca-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: 11px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+
+.ca-btn-primary {
+  background: linear-gradient(135deg, var(--ca-brand), var(--ca-brand-2));
+  color: #fff;
+}
+
+.ca-btn-outline {
+  background: #fff;
+  border-color: var(--ca-brand-line);
+  color: var(--ca-brand);
+}
+
+.ca-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.ca-contact-item {
+  background: #fff;
+  border: 1px solid #a7f3d0;
+  border-radius: 10px;
+  padding: 9px 12px;
+}
+
+.ca-contact-item small {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #047857;
+}
+
+.ca-contact-item a,
+.ca-contact-item span {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ca-ink);
+  word-break: break-all;
+}
+
+.ca-source-bar {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #e9e3f7;
+  font-size: 12px;
+  color: var(--ca-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ca-source-bar a {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Beneficiary Pathway Grid */
+.ca-pathway-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.ca-path-btn {
+  border: 1.5px solid var(--ca-line);
+  background: #fff;
+  border-radius: 14px;
+  padding: 13px 14px;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  transition: all 0.14s ease;
+}
+
+.ca-path-btn:hover { border-color: #c4b5fd; }
+.ca-path-btn.active {
+  border-color: var(--ca-brand-2);
+  background: var(--ca-brand-soft);
+  box-shadow: 0 6px 16px rgba(109, 40, 217, 0.1);
+}
+
+.ca-path-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ede9fe;
+  color: var(--ca-brand);
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.ca-path-btn strong {
+  display: block;
+  font-size: 13.5px;
+  color: var(--ca-ink);
+  margin-bottom: 3px;
+}
+
+.ca-path-btn span {
+  display: block;
+  font-size: 12px;
+  color: var(--ca-subtle);
+}
+
+/* Checklist */
+.ca-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.ca-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  cursor: pointer;
+  font-size: 13.5px;
+}
+
+.ca-check-item input {
+  margin-top: 3px;
+  accent-color: var(--ca-brand);
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.ca-check-item.is-done {
+  background: var(--ca-ok-bg);
+  border-color: #a7f3d0;
+  text-decoration: line-through;
+  color: var(--ca-subtle);
+}
+
+.ca-info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+.ca-trap-box {
+  background: var(--ca-bad-bg);
+  border: 1px solid #fecdd3;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: #881337;
+}
+
+.ca-trap-box strong { display: block; margin-bottom: 4px; }
+
+.ca-memo-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.ca-memo-pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #3730a3;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ca-quick-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.ca-qlink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  border: 1px solid var(--ca-line);
+  background: #fff;
+  text-decoration: none;
+  color: var(--ca-ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  transition: border-color 0.14s ease, transform 0.14s ease;
+}
+
+.ca-qlink:hover {
+  border-color: var(--ca-brand-line);
+  transform: translateY(-1px);
+}
+
+.ca-qlink i { color: var(--ca-brand-2); }
+
+.ca-footer {
+  text-align: center;
+  font-size: 12px;
+  color: var(--ca-subtle);
+  padding: 12px 16px 36px;
+}
+
+.ca-toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1b1238;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 999;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+}
+
+.ca-toast[hidden] { display: none !important; }
+
+@media (max-width: 640px) {
+  .ca-tab { font-size: 12.5px; padding: 10px 8px; }
+  .ca-card { padding: 15px 14px; }
+  .ca-detail-card { padding: 14px; }
+}
+
+@media print {
+  .ca-header, .ca-tabs, .ca-search-box, .ca-quick-links, .ca-footer, .no-print { display: none !important; }
+  body { background: #fff; }
+  .ca-card { border: 1px solid #ccc; box-shadow: none; }
+}
+
+/* v201.1 Clean Two-Page Split Styles */
+.ca-step-badge{display:inline-flex;align-items:center;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5b21b6;background:#f3e8ff;border:1px solid #ddd6fe;padding:4px 10px;border-radius:999px;margin-bottom:8px}
+.ca-check-text{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;flex:1}
+.ca-tag{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.ca-tag-req{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+.ca-tag-cond{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
+.ca-tag-info{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe}
+.ca-action-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.ca-disclaimer-box{display:flex;align-items:flex-start;gap:10px;margin-top:12px;padding:12px 14px;border-radius:12px;background:#fffbeb;border:1px solid #fcd34d;color:#78350f;font-size:13px;line-height:1.5}
+.ca-disclaimer-box i{color:#d97706;margin-top:3px;flex-shrink:0}
+.ca-section-label{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#6d28d9;margin:6px 0 8px}
+.ca-cross-link{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding:14px 18px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0}
+.ca-cross-link-text{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:#334155}
+.ca-cross-link-text i{color:#7c3aed}
+.ca-cross-link-btn{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:#5b21b6;text-decoration:none;padding:8px 14px;border-radius:10px;background:#fff;border:1px solid #ddd6fe}
+.ca-cross-link-btn:hover{background:#f5f3ff}
+@media (max-width:640px){
+  .ca-action-row .ca-btn{flex:1 1 100%;justify-content:center}
+  .ca-cross-link{flex-direction:column;align-items:flex-start}
+  .ca-cross-link-btn{width:100%;justify-content:center}
+}
+
+/* v201.4 Compact Hospitals/Doctors-Style Header + Segregated Mode Tabs */
+.ca-header-compact{background:linear-gradient(90deg,#4c1d95 0%,#6d28d9 100%);color:#fff;padding:10px 14px;position:sticky;top:0;z-index:40;box-shadow:0 2px 10px rgba(76,29,149,.16)}
+.ca-topbar-compact{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ca-title-strip{background:#fff;border-bottom:1px solid #e9e3f7;padding:14px 16px 12px}
+.ca-title-strip h1{margin:0;font-size:21px;line-height:1.25;color:#1e1b4b;font-weight:800}
+.ca-title-strip p{margin:4px 0 0;font-size:13px;color:#475569;line-height:1.45}
+.ca-main-compact{padding:14px 12px 28px}
+.ca-star-notice{font-weight:600;border-left:4px solid #2563eb}
+.ca-mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.ca-mode-btn{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;border:1.5px solid #ddd6fe;background:#fff;color:#334155;cursor:pointer;text-align:left;transition:all .15s ease}
+.ca-mode-btn i{font-size:18px;color:#7c3aed;flex-shrink:0}
+.ca-mode-text{display:flex;flex-direction:column;min-width:0}
+.ca-mode-text strong{font-size:13.5px;color:#0f172a;line-height:1.25}
+.ca-mode-text small{font-size:11.5px;color:#64748b;line-height:1.3;margin-top:2px}
+.ca-mode-btn.active{background:linear-gradient(135deg,#5b21b6 0%,#7c3aed 100%);border-color:#5b21b6;color:#fff;box-shadow:0 6px 16px rgba(91,33,182,.2)}
+.ca-mode-btn.active i,.ca-mode-btn.active .ca-mode-text strong,.ca-mode-btn.active .ca-mode-text small{color:#fff}
+.ca-mode-btn.active .ca-mode-text small{opacity:.9}
+@media (max-width:640px){
+  .ca-header-compact{padding:8px 12px}
+  .ca-brand span{font-size:13.5px}
+  .ca-title-strip{padding:12px 14px 10px}
+  .ca-title-strip h1{font-size:18px}
+  .ca-title-strip p{font-size:12.5px}
+  .ca-main-compact{padding:10px 10px 24px}
+  .ca-card{padding:14px 12px;border-radius:14px}
+  .ca-mode-tabs{gap:8px}
+  .ca-mode-btn{padding:10px 10px;gap:8px}
+  .ca-mode-btn i{font-size:15px}
+  .ca-mode-text strong{font-size:12.5px}
+  .ca-mode-text small{font-size:10.5px}
+}
+
+/* v201.5 SPA Scope & Zero-Reload */
+.ca-spa-scope{background:var(--ca-bg);color:var(--ca-ink);font-family:"Inter","Noto Sans Bengali",system-ui,sans-serif;line-height:1.55}
+.ca-spa-scope a{color:var(--ca-brand)}
+.ca-spa-scope .ca-title-strip{border-radius:14px 14px 0 0;margin-bottom:0}
+#claimassistantPage.active,#hooddoPage.active{display:block}
+
+
+/* === v208 Find Doctors (image_a143fb.png) Theme for Claim Assistant & HOO/DDO === */
+.ca-spa-scope {
+  background: #f5f3fa !important;
+}
+.ca-spa-scope .ca-title-strip {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 18px 16px 6px !important;
+  box-shadow: none !important;
+}
+.ca-spa-scope .ca-title-strip .ca-wrap {
+  background: #ffffff;
+  border: 1px solid #e4ddf6;
+  border-radius: 18px;
+  padding: 18px 22px;
+  box-shadow: 0 2px 10px rgba(76, 29, 149, 0.045);
+  position: relative;
+}
+.ca-spa-scope .ca-title-strip h1 {
+  color: #1a0d38 !important;
+  font-size: clamp(20px, 3vw, 25px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
+  margin: 0 0 4px !important;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ca-spa-scope .ca-title-strip p {
+  color: #64748b !important;
+  font-size: 13.5px !important;
+  margin: 0 !important;
+}
+.ca-spa-scope .ca-card {
+  background: #ffffff !important;
+  border: 1px solid #e8e2f6 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 2px 12px rgba(76, 29, 149, 0.045) !important;
+}
+/* Pill search bar matching Find Doctors reference */
+.ca-spa-scope .ca-search-input-wrap input[type="search"],
+.ca-spa-scope .ca-search-input-wrap input[type="text"] {
+  border-radius: 999px !important;
+  border: 1.5px solid #e2dcf5 !important;
+  background: #ffffff !important;
+  height: 50px !important;
+  padding-left: 44px !important;
+  font-size: 14.5px !important;
+  box-shadow: 0 1px 4px rgba(59, 23, 100, 0.04) !important;
+}
+.ca-spa-scope .ca-search-input-wrap input:focus {
+  border-color: #7c3aed !important;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14) !important;
+}
+/* Compact Sign & Delay guidance boxes in Employee tab */
+.ca-rule-strip {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f5f3ff;
+  border: 1px solid #ddd6fe;
+  font-size: 13px;
+  color: #312e81;
+  line-height: 1.5;
+}
+.ca-rule-strip strong { color: #3b1764; }
+.ca-rule-strip.ca-delay-strip {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #78350f;
+}
+.ca-rule-strip.ca-delay-strip strong { color: #92400e; }
+
+/* Saved Draft Resume List (Clerical tab + Profile card) */
+.cs-resume-panel {
+  background: #ffffff;
+  border: 1px solid #ddd6fe;
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 10px rgba(76, 29, 149, 0.04);
+}
+.cs-resume-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.cs-resume-head h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #1a0d38;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cs-resume-list {
+  display: grid;
+  gap: 8px;
+}
+.cs-resume-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #ece7fa;
+  background: #faf9fe;
+}
+.cs-resume-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 180px;
+  flex: 1;
+}
+.cs-resume-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1a0d38;
+}
+.cs-resume-sub {
+  font-size: 12px;
+  color: #64748b;
+}
+.cs-resume-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cs-resume-btn {
+  border: 1px solid #ddd6fe;
+  background: #fff;
+  color: #5b21b6;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cs-resume-btn.primary {
+  background: #5b21b6;
+  color: #fff;
+  border-color: #5b21b6;
+}
+.cs-resume-btn.danger {
+  color: #be123c;
+  border-color: #fecdd3;
+}
+.wbhs-prof-drafts-card {
+  margin-top: 16px;
+  background: #ffffff;
+  border: 1px solid #e4ddf6;
+  border-radius: 18px;
+  padding: 16px 18px;
+  box-shadow: 0 2px 10px rgba(76, 29, 149, 0.045);
+}
+.wbhs-prof-drafts-note {
+  font-size: 12px;
+  color: #64748b;
+  margin: 4px 0 10px;
+}
+
+/* v208 7-Day Expiry Countdown Badge & Auto-Removed Notice Banner */
+.cs-exp-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+.cs-exp-ok {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+.cs-exp-warn {
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+.cs-exp-urgent {
+  background: #fff1f2;
+  color: #be123c;
+  border: 1px solid #fecdd3;
+}
+.cs-expired-banner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #78350f;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.cs-expired-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.cs-expired-msg i {
+  margin-top: 2px;
+  color: #d97706;
+  flex-shrink: 0;
+}
+.cs-expired-close {
+  border: 0;
+  background: transparent;
+  color: #92400e;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+  flex-shrink: 0;
+}
+
+
+/* === v209 Visual & UX Polish (Matches Circulars/Doctors exactly) === */
+
+/* 1. Full container width matching Circulars & Doctors (1240px) */
+.ca-spa-scope .ca-wrap {
+  max-width: 1240px !important;
+  width: 100% !important;
+}
+
+/* 2. Crisp centered Treatment Type icons */
+.ca-spa-scope .ca-path-btn {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  text-align: left !important;
+}
+.ca-spa-scope .ca-path-ico {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  border-radius: 12px !important;
+  background: #ede9fe !important;
+  color: #5b21b6 !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+}
+.ca-spa-scope .ca-path-btn.active .ca-path-ico {
+  background: linear-gradient(135deg, #5b21b6, #7c3aed) !important;
+  color: #ffffff !important;
+}
+
+/* 3. Fix unreadable purple-on-purple primary action button */
+.ca-spa-scope a.ca-btn-primary,
+.ca-spa-scope button.ca-btn-primary,
+.ca-spa-scope .ca-btn-primary {
+  background: linear-gradient(135deg, #5b21b6, #7c3aed) !important;
+  color: #ffffff !important;
+  border: 1px solid #5b21b6 !important;
+}
+.ca-spa-scope a.ca-btn-primary i,
+.ca-spa-scope a.ca-btn-primary span,
+.ca-spa-scope button.ca-btn-primary i,
+.ca-spa-scope button.ca-btn-primary span {
+  color: #ffffff !important;
+}
+
+/* 4. Single-border Pill Search Bar EXACTLY like Find Doctors (no double border!) */
+.ca-spa-scope .ca-search-box {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+.ca-spa-scope .ca-search-input-wrap {
+  position: relative !important;
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  border-radius: 0 !important;
+}
+.ca-spa-scope .ca-search-input-wrap .ca-search-ico {
+  position: absolute !important;
+  left: 18px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  color: #6d28d9 !important;
+  font-size: 15px !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+}
+.ca-spa-scope .ca-search-input-wrap input[type="search"],
+.ca-spa-scope .ca-search-input-wrap input[type="text"] {
+  width: 100% !important;
+  height: 48px !important;
+  border-radius: 999px !important;
+  border: 1.5px solid #d8d0ec !important;
+  background: #ffffff !important;
+  padding: 0 44px 0 46px !important;
+  font-size: 14.5px !important;
+  color: #1a0d38 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+.ca-spa-scope .ca-search-input-wrap input[type="search"]:focus,
+.ca-spa-scope .ca-search-input-wrap input[type="text"]:focus {
+  border-color: #7c3aed !important;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12) !important;
+}
+
+/* 5. OPD / IPD sub-tabs inside Step 2 Document Checklist */
+.ca-care-tabs {
+  display: inline-flex;
+  gap: 6px;
+  background: #f5f3ff;
+  border: 1px solid #ddd6fe;
+  border-radius: 999px;
+  padding: 4px;
+  margin-bottom: 12px;
+}
+.ca-care-tab {
+  border: 0;
+  background: transparent;
+  color: #4c1d95;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.ca-care-tab.active {
+  background: #5b21b6;
+  color: #ffffff;
+}
+
+/* 6. Smart NO Contextual Action Box in Clerical Scrutiny */
+.cs-no-action-box {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  color: #9f1239;
+  font-size: 12.2px;
+  line-height: 1.45;
+  display: flex;
+  gap: 7px;
+  align-items: flex-start;
+}
+.cs-no-action-box i {
+  margin-top: 2px;
+  flex-shrink: 0;
+  color: #e11d48;
+}
+
+/* 7. Hide bottom nav, header, sticky bar & floating Aty button when printing */
+@media print {
+  header,
+  .topbar,
+  #bottomNav,
+  .bottom-nav,
+  .bottom-nav-wrap,
+  .ws-bottom-nav,
+  #mobileStickyBar,
+  #atyFab,
+  .aty-fab,
+  .wbhs-fab,
+  #wbhsAtyFab,
+  #morePop,
+  .no-print,
+  .ca-no-print,
+  .ca-mode-tabs,
+  .cs-privacy-banner {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  body,
+  .ca-spa-scope {
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+}
+
+
+/* === v210 Less Is More: Zero Outer Border, Full Width, Action Download & Share === */
+
+/* Remove outer card border/box around #claimassistantPage & #hooddoPage */
+#claimassistantPage,
+#hooddoPage,
+#claimassistantPage.page,
+#hooddoPage.page {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  max-width: none !important;
+  width: 100% !important;
+}
+.ca-spa-scope {
+  background: transparent !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+.ca-spa-scope .ca-wrap {
+  max-width: min(1320px, 100%) !important;
+  width: 100% !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+.ca-spa-scope .ca-title-strip {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+.ca-spa-scope .ca-main,
+.ca-spa-scope .ca-main-compact {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Action Hint Box with right-aligned Download PDF button */
+.cs-no-action-box {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  flex-wrap: wrap !important;
+}
+.cs-no-action-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  flex: 1;
+  min-width: 200px;
+}
+.cs-no-dl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid #fecdd3;
+  background: #ffffff;
+  color: #9f1239 !important;
+  font-size: 11.8px;
+  font-weight: 700;
+  text-decoration: none !important;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.14s ease;
+}
+.cs-no-dl-btn:hover {
+  background: #ffe4e6;
+}
+
+/* OPD 24 Diseases helper strip */
+.ca-opd24-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: #f5f3ff;
+  border: 1px solid #ddd6fe;
+  font-size: 12.8px;
+  color: #312e81;
+}
+
+/* Clean Deficiency Share Actions (WhatsApp, Email, Print — zero branding) */
+.cs-share-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cs-share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #ddd6fe;
+  background: #ffffff;
+  color: #3b1764 !important;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none !important;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cs-share-btn:hover {
+  background: #f5f3ff;
+}
+.cs-share-btn.wa {
+  border-color: #bbf7d0;
+  color: #166534 !important;
+}
+.cs-share-btn.wa:hover {
+  background: #f0fdf4;
+}
+
+
+/* === v212 Fix: Restore inner padding on Claim Assistant & HOO/DDO white header card === */
+.ca-spa-scope .ca-title-strip .ca-wrap {
+  padding: 20px 24px !important;
+  box-sizing: border-box !important;
+}
+@media (max-width: 640px) {
+  .ca-spa-scope .ca-title-strip .ca-wrap {
+    padding: 16px 18px !important;
+  }
+}
+
+
+/* === v215N: Clean, calm clerk-friendly Claim Assistant polish (ZERO header/feature/checklist removal!) === */
+.ca-card {
+  border-radius: 16px !important;
+  border: 1px solid #ede9fe !important;
+  box-shadow: 0 2px 10px rgba(76, 29, 149, 0.04) !important;
+}
+.ca-check-item {
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+  gap: 10px !important;
+  line-height: 1.48 !important;
+  transition: background 0.15s ease, border-color 0.15s ease !important;
+}
+.ca-check-text {
+  font-size: 13.5px !important;
+  line-height: 1.48 !important;
+}
+.ca-btn,
+.ca-btn-primary,
+.ca-btn-outline,
+.ca-mode-btn,
+.ca-care-tab {
+  min-height: 44px !important;
+  border-radius: 12px !important;
+}
+.ca-action-row {
+  gap: 10px !important;
+}
+@media (max-width: 640px) {
+  .ca-card {
+    padding: 14px !important;
+  }
+  .ca-pathway-grid {
+    gap: 10px !important;
+  }
+  .ca-path-btn {
+    min-height: 52px !important;
+    border-radius: 14px !important;
+  }
+}

@@ -1,0 +1,2 @@
+/* id="wbhsSplashCtrl" */
+(function(){var d=document.getElementById("wbhsSplashOverlay");if(!d)return;var e=document.getElementById("wbhsEcgSplash");if(e&&e.parentNode){try{e.parentNode.removeChild(e)}catch(_){}}d.classList.add("wbhs-sp-live");var done=false;function exit(){if(done)return;done=true;d.classList.add("wbhs-desk-fade");setTimeout(function(){try{d.remove()}catch(_){}},620);}window.addEventListener("load",function(){setTimeout(exit,420)},{once:true});setTimeout(exit,900);})();

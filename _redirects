@@ -1,0 +1,6 @@
+# Cloudflare Pages 301 redirects
+/wbhs-claim-scrutiny /wbhs-claim-assistant/#clerical 301
+/wbhs-claim-scrutiny/ /wbhs-claim-assistant/#clerical 301
+
+# Clean SEO URLs for WBHS Blog articles
+/blog/* /blog/index.html 200

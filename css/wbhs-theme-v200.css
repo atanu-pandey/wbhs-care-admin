@@ -1,0 +1,517 @@
+/* === extracted style[0] id="wbhs-v190-final-11-fixes" === */
+.wbhs-ord-related-item{align-items:flex-start!important;text-align:left!important;white-space:normal!important;}.wbhs-ord-related-item .wbhs-rel-sum{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;word-break:break-word!important;line-height:1.45!important;}#wbhsProfEditIconBtn{display:inline-flex!important;visibility:visible!important;opacity:1!important;}#wbhsProfTitle{white-space:nowrap!important;font-size:clamp(16px,4.8vw,22px)!important;line-height:1.15!important;}.wbhs-nhm-dept-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;flex-wrap:nowrap!important;}.wbhs-nhm-dept-head span:first-child{font-size:11px!important;letter-spacing:.03em!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}.wbhs-nhm-dept-head span:last-child{font-size:11px!important;white-space:nowrap!important;flex-shrink:0!important;}.wbhs-prof-hero-actions{flex-wrap:nowrap!important;}#wbhsProfForm[data-locked="1"] .wbhs-ob-del-btn,#wbhsProfForm[data-locked="1"] .wbhs-v139-ben-del,#wbhsProfForm[data-locked="1"] [class*="ben-del"],#wbhsProfForm[data-locked="1"] #profAddBenBtn{display:none!important;}
+
+/* === extracted style[1] id="wbhs-v190-final-25-fresh" === */
+/* Instant Frame-1 Splash Screen */
+#wbhsSplashOverlay{position:fixed!important;inset:0!important;z-index:99999!important;background:linear-gradient(160deg,#ffffff 0%,#f5efff 55%,#ebe0ff 100%)!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:16px!important;opacity:1!important;visibility:visible!important;transition:opacity .45s cubic-bezier(.4,0,.2,1),transform .45s cubic-bezier(.4,0,.2,1),visibility .45s ease!important;}
+#wbhsSplashOverlay.wbhs-desk-fade{opacity:0!important;transform:scale(1.03)!important;visibility:hidden!important;pointer-events:none!important;}
+@media (display-mode: standalone){#wbhsSplashOverlay,#wbhsEcgSplash{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;}}
+
+/* Profile header 1-line name + compact 28x28 edit button */
+.wbhs-prof-name-row{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:6px!important;min-width:0!important;max-width:100%!important;}
+#wbhsProfTitle{flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
+#wbhsProfEditIconBtn{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;max-width:28px!important;max-height:28px!important;padding:0!important;flex:0 0 28px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border-radius:50%!important;line-height:1!important;}
+#wbhsProfEditIconBtn svg{width:14px!important;height:14px!important;display:block!important;margin:0!important;}
+
+/* Bottom Nav — Fixed Original Glowing Arch (zero stretch, zero extra orb borders) */
+@media (max-width: 760px){
+  body:not(.wbhs-admin-fullscreen) .bottom-nav-wrap.ws-bottom-nav{
+    position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+    width:100%!important;max-width:100%!important;padding:0!important;margin:0!important;
+    z-index:1500!important;pointer-events:none!important;overflow:visible!important;
+    display:block!important;visibility:visible!important;opacity:1!important;
+  }
+  body:not(.wbhs-admin-fullscreen) .bottom-nav-wrap.ws-bottom-nav .bottom-nav#bottomNav{
+    position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;
+    width:100%!important;max-width:100%!important;margin:0!important;
+    height:calc(68px + env(safe-area-inset-bottom,0px))!important;
+    padding:4px 6px calc(6px + env(safe-area-inset-bottom,0px))!important;
+    display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    align-items:end!important;gap:0!important;box-sizing:border-box!important;
+    background:#ffffff!important;border-top:0!important;border-radius:0!important;
+    box-shadow:0 -4px 18px rgba(76,29,149,0.08)!important;
+    filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    overflow:visible!important;pointer-events:auto!important;
+  }
+  .bottom-nav-wrap.ws-bottom-nav .bottom-nav#bottomNav::before,
+  .bottom-nav-wrap.ws-bottom-nav .bottom-nav#bottomNav::after{
+    content:""!important;position:absolute!important;top:0!important;height:1.6px!important;
+    width:calc(50% - 56px)!important;background:#8b5cf6!important;
+    box-shadow:0 -1px 7px rgba(139,92,246,0.5),0 0 4px rgba(139,92,246,0.32)!important;
+    pointer-events:none!important;z-index:1!important;
+  }
+  .bottom-nav-wrap.ws-bottom-nav .bottom-nav#bottomNav::before{left:0!important;}
+  .bottom-nav-wrap.ws-bottom-nav .bottom-nav#bottomNav::after{right:0!important;}
+  .bottom-nav-wrap.ws-bottom-nav .bottom-nav#bottomNav .mhm-fixed-arch-svg{
+    position:absolute!important;top:-22px!important;left:50%!important;transform:translateX(-50%)!important;
+    width:116px!important;height:28px!important;pointer-events:none!important;z-index:2!important;
+    overflow:visible!important;display:block!important;
+  }
+  .bottom-nav-wrap.ws-bottom-nav .bottom-nav#bottomNav .nav-item{
+    position:relative!important;z-index:3!important;height:54px!important;min-width:0!important;width:100%!important;
+    display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+    gap:3px!important;padding:4px 2px!important;margin:0!important;border:0!important;background:transparent!important;
+    color:#64748b!important;font-size:10.5px!important;font-weight:700!important;line-height:1.1!important;white-space:nowrap!important;
+  }
+  .bottom-nav-wrap.ws-bottom-nav .bottom-nav#bottomNav .nav-item svg{
+    width:22px!important;height:22px!important;stroke:#64748b!important;fill:none!important;stroke-width:1.9!important;filter:none!important;transform:none!important;
+  }
+  .bottom-nav-wrap.ws-bottom-nav .bottom-nav#bottomNav .nav-item.active{color:#6d28d9!important;font-weight:800!important;}
+  .bottom-nav-wrap.ws-bottom-nav .bottom-nav#bottomNav .nav-item.active svg{stroke:#6d28d9!important;stroke-width:2.3!important;filter:none!important;}
+  .bottom-nav-wrap.ws-bottom-nav .bottom-nav#bottomNav .nav-forms-slot{
+    position:relative!important;z-index:4!important;height:54px!important;width:100%!important;min-width:0!important;
+    display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;
+    overflow:visible!important;margin:0!important;padding:0!important;
+  }
+  .bottom-nav-wrap.ws-bottom-nav .bottom-nav#bottomNav .nav-forms{
+    position:relative!important;z-index:4!important;width:auto!important;height:auto!important;min-width:0!important;
+    display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;
+    gap:3px!important;margin:0!important;padding:0 0 3px!important;border:0!important;background:transparent!important;
+    box-shadow:none!important;cursor:pointer!important;overflow:visible!important;
+  }
+  .bottom-nav-wrap.ws-bottom-nav .bottom-nav#bottomNav .nav-forms .mhm-center-orb{
+    position:relative!important;z-index:5!important;width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;
+    margin:-20px 0 1px 0!important;padding:0!important;border-radius:50%!important;overflow:hidden!important;
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    background:transparent!important;border:0!important;box-shadow:0 4px 12px rgba(109,40,217,0.26)!important;
+    transform:none!important;rotate:0deg!important;
+    transition:transform 0.14s cubic-bezier(0.22,1,0.36,1)!important;
+  }
+  .bottom-nav-wrap.ws-bottom-nav .bottom-nav#bottomNav .nav-forms:active .mhm-center-orb{transform:scale(0.91)!important;}
+  .bottom-nav-wrap.ws-bottom-nav .bottom-nav#bottomNav .nav-forms .mhm-aty-orb-img{
+    width:100%!important;height:100%!important;display:block!important;border-radius:50%!important;object-fit:cover!important;object-position:center center!important;
+  }
+  .bottom-nav-wrap.ws-bottom-nav .bottom-nav#bottomNav .nav-forms > span:last-child{
+    font-size:10.5px!important;font-weight:800!important;line-height:1.1!important;color:#5b21b6!important;white-space:nowrap!important;margin-top:1px!important;
+  }
+}
+
+/* Hospital Modal: full-width title below WBHS Code + aligned bottom buttons + safe 2-col dept grid */
+#wbhsNewHospModal .wbhs-nhm-head{
+  display:grid!important;grid-template-columns:1fr auto!important;align-items:center!important;column-gap:10px!important;row-gap:6px!important;
+}
+#wbhsNewHospModal .wbhs-nhm-head > div:nth-child(2){display:contents!important;}
+#wbhsNhmCode{grid-column:1!important;grid-row:1!important;justify-self:start!important;margin:0!important;}
+#wbhsNewHospModal .wbhs-nhm-head-btns{grid-column:2!important;grid-row:1!important;align-self:center!important;flex-wrap:nowrap!important;}
+#wbhsNhmTitle{grid-column:1 / -1!important;grid-row:2!important;width:100%!important;font-size:21px!important;line-height:1.22!important;margin:2px 0 0!important;}
+#wbhsNhmSubtitle{grid-column:1 / -1!important;grid-row:3!important;margin-top:0!important;}
+#wbhsNhmCallBtn, #wbhsNhmDirBtn, .wbhs-nhm-act-est{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;line-height:1!important;
+}
+#wbhsNhmCallBtn i, #wbhsNhmDirBtn i, .wbhs-nhm-act-est i{line-height:1!important;display:inline-flex!important;align-items:center!important;}
+/* Hospital Modal: 3-tile compact horizontal swipe carousel (desktop & mobile) */
+#wbhsNewHospModal .wbhs-nhm-body > *{flex-shrink:0!important;}
+#wbhsNhmDepts.wbhs-nhm-dept-grid{
+  display:flex!important;flex-direction:row!important;flex:0 0 auto!important;
+  width:100%!important;height:auto!important;gap:10px!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  touch-action:pan-x pan-y!important;overscroll-behavior-x:contain!important;
+  scroll-snap-type:x mandatory!important;-webkit-overflow-scrolling:touch!important;
+  padding:2px 0 6px!important;scrollbar-width:none!important;
+}
+#wbhsNhmDepts.wbhs-nhm-dept-grid::-webkit-scrollbar{display:none!important;}
+#wbhsNhmDepts .wbhs-nhm-dept-page{
+  display:grid!important;flex:0 0 100%!important;width:100%!important;min-width:100%!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;
+  scroll-snap-align:start!important;scroll-snap-stop:always!important;box-sizing:border-box!important;
+}
+#wbhsNhmDepts .wbhs-nhm-dept-chip{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
+  gap:6px!important;width:100%!important;min-width:0!important;padding:11px 6px 9px!important;
+  border-radius:14px!important;border:1px solid #ebe4fb!important;background:#ffffff!important;
+  box-shadow:0 2px 8px rgba(76,29,149,.06)!important;overflow:hidden!important;box-sizing:border-box!important;
+  text-align:center!important;cursor:pointer!important;transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease!important;
+}
+#wbhsNhmDepts .wbhs-nhm-dept-chip:hover{
+  border-color:#c4b5fd!important;box-shadow:0 4px 12px rgba(109,40,217,.12)!important;transform:translateY(-1px)!important;
+}
+#wbhsNhmDepts .wbhs-nhm-dept-chip:active{transform:scale(0.97)!important;}
+#wbhsNhmDepts .wbhs-nhm-dept-chip > .wbhs-dept-sq{
+  flex:0 0 34px!important;width:34px!important;height:34px!important;
+  min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important;
+  border-radius:10px!important;margin:0 auto!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  font-size:15px!important;
+}
+#wbhsNhmDepts .wbhs-dept-meta{
+  flex:1 1 auto!important;width:100%!important;min-width:0!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:space-between!important;
+  gap:5px!important;text-align:center!important;
+}
+#wbhsNhmDepts .wbhs-dept-name{
+  font-size:11px!important;font-weight:700!important;line-height:1.22!important;color:#1e1b4b!important;
+  overflow-wrap:anywhere!important;word-break:break-word!important;text-align:center!important;
+  display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;
+  min-height:2.44em!important;max-width:100%!important;
+}
+#wbhsNhmDepts .wbhs-dept-cnt{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  font-size:9.5px!important;font-weight:700!important;color:#6d28d9!important;
+  background:#f5f3ff!important;border:1px solid #ede9fe!important;border-radius:999px!important;
+  padding:2px 7px!important;margin:0!important;white-space:nowrap!important;max-width:100%!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.2!important;
+}
+#wbhsNhmDeptsDots{
+  display:none;align-items:center;justify-content:center;gap:5px;margin-top:4px;padding-bottom:2px;
+}
+#wbhsNhmDeptsDots.show{display:flex!important;}
+#wbhsNhmDeptsDots .wbhs-nhm-dot{
+  width:6px;height:6px;border-radius:999px;background:#ddd6fe;border:0;padding:0;cursor:pointer;
+  transition:width .18s ease,background-color .18s ease;
+}
+#wbhsNhmDeptsDots .wbhs-nhm-dot.active{width:18px;background:#7c3aed;}
+#wbhsNhmDeptsDots .wbhs-nhm-nav-arrow{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;min-width:26px;border-radius:999px;border:1px solid #ddd6fe;background:#f5f3ff;color:#6d28d9;font-size:11px;cursor:pointer;padding:0;margin:0 6px;transition:background .15s ease,opacity .15s ease,transform .12s ease;}#wbhsNhmDeptsDots .wbhs-nhm-nav-arrow:hover:not(:disabled){background:#ede9fe;}#wbhsNhmDeptsDots .wbhs-nhm-nav-arrow:active:not(:disabled){transform:scale(0.92);}#wbhsNhmDeptsDots .wbhs-nhm-nav-arrow:disabled{visibility:hidden;pointer-events:none;}
+
+/* Subtle top-right 'i' Disclaimer Info Button */
+.wbhs-info-i-btn{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:30px!important;height:30px!important;min-width:30px!important;border-radius:999px!important;
+  border:1px solid #ddd6fe!important;background:#f5f3ff!important;color:#6d28d9!important;
+  font-size:13px!important;cursor:pointer!important;flex:0 0 30px!important;
+  transition:background .15s ease,transform .12s ease!important;
+}
+.wbhs-info-i-btn:hover{background:#ede9fe!important;}
+.wbhs-info-i-btn:active{transform:scale(0.94)!important;}
+#departmentsPage .wbhs-dept-page-head,
+#doctorsPage .page-title{position:relative!important;}
+#departmentsPage .wbhs-dept-page-head{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:10px!important;}
+#doctorsPage .page-title{padding-right:38px!important;}
+#doctorsPage .wbhs-doc-info-top{position:absolute!important;top:2px!important;right:0!important;}
+
+/* Profile Feedback chip */
+.wbhs-prof-fb-chip{
+  background:#fef9c3!important;border-color:#fde047!important;color:#854d0e!important;
+}
+.wbhs-prof-fb-chip:hover{background:#fef08a!important;}
+
+/* Doctor Modal: hide redundant Department row inside info box */
+#wbhsNewDocModal .wbhs-nhm-info-box > div:has(#wbhsNdmDeptLine){display:none!important;}
+
+/* === extracted style[2] id="wbhs-v32-senior-clean" === */
+/* 60+ Friendly Calm Hierarchy & Readability (v32) */
+#wbhsNewHospModal .wbhs-nhm-info-box.wbhs-senior-info{
+  display:flex!important;flex-direction:column!important;gap:11px!important;
+  padding:14px 15px!important;border-radius:16px!important;background:#f8fafc!important;
+  border:1px solid #e2e8f0!important;
+}
+#wbhsNewHospModal .wbhs-senior-row{
+  display:flex!important;align-items:flex-start!important;gap:10px!important;
+  font-size:14px!important;line-height:1.45!important;color:#1e293b!important;
+}
+#wbhsNewHospModal .wbhs-senior-row strong{
+  display:block!important;font-size:11.5px!important;font-weight:700!important;
+  text-transform:uppercase!important;letter-spacing:.04em!important;color:#64748b!important;margin-bottom:2px!important;
+}
+#wbhsNewHospModal .wbhs-senior-ico{
+  flex:0 0 28px!important;width:28px!important;height:28px!important;border-radius:9px!important;
+  background:#f5f3ff!important;color:#6d28d9!important;display:flex!important;
+  align-items:center!important;justify-content:center!important;font-size:12.5px!important;margin-top:2px!important;
+}
+#wbhsNewHospModal .wbhs-senior-val{font-size:14px!important;font-weight:600!important;color:#0f172a!important;line-height:1.45!important;}
+#wbhsNewHospModal .wbhs-senior-phone{font-size:14.5px!important;font-weight:700!important;color:#4c1d95!important;letter-spacing:.01em!important;}
+
+/* Collapsible WBHS Rule Details */
+#wbhsNewHospModal details.wbhs-senior-details{
+  margin-top:2px!important;border-top:1px dashed #cbd5e1!important;padding-top:10px!important;
+}
+#wbhsNewHospModal details.wbhs-senior-details summary{
+  list-style:none!important;cursor:pointer!important;display:flex!important;
+  align-items:center!important;justify-content:space-between!important;gap:8px!important;
+  font-size:13px!important;font-weight:700!important;color:#4c1d95!important;
+  padding:6px 2px!important;user-select:none!important;
+}
+#wbhsNewHospModal details.wbhs-senior-details summary::-webkit-details-marker{display:none!important;}
+#wbhsNewHospModal .wbhs-senior-chev{
+  font-size:11.5px!important;font-weight:600!important;color:#6d28d9!important;
+  display:inline-flex!important;align-items:center!important;gap:5px!important;white-space:nowrap!important;
+}
+#wbhsNewHospModal details.wbhs-senior-details[open] .wbhs-senior-chev i{transform:rotate(180deg)!important;}
+#wbhsNewHospModal .wbhs-senior-chev i{transition:transform .18s ease!important;}
+#wbhsNewHospModal .wbhs-senior-details-body{
+  display:flex!important;flex-direction:column!important;gap:8px!important;
+  padding:10px 12px!important;margin-top:6px!important;border-radius:12px!important;
+  background:#ffffff!important;border:1px solid #ede9fe!important;
+  font-size:13.5px!important;line-height:1.5!important;color:#334155!important;
+}
+
+/* Bigger, unmistakable 60+ tap targets on Hospital Modal primary actions */
+#wbhsNewHospModal .wbhs-nhm-actions button,
+#wbhsNewHospModal .wbhs-nhm-actions a{
+  min-height:46px!important;font-size:14px!important;font-weight:700!important;border-radius:13px!important;
+}
+
+/* Clearer 60+ search input readability (prevents iOS auto-zoom too) */
+#hospitalQuery, #doctorQuery, #rateQuery, #deptSearchInput, #wbhsGrInput{
+  font-size:15.5px!important;
+}
+
+/* Clean responsive Hospital Modal spacing + mobile hides arrows (touch swipe + dots), desktop shows < ... > */
+#wbhsNewHospModal .wbhs-nhm-body{
+  display:flex!important;flex-direction:column!important;gap:12px!important;
+  padding:14px 16px 18px!important;
+}
+#wbhsNewHospModal .wbhs-nhm-dept-head{
+  margin:2px 0 0!important;padding:0!important;
+}
+#wbhsNhmDepts.wbhs-nhm-dept-grid{
+  margin:0!important;padding:2px 0 4px!important;
+}
+#wbhsNhmDeptsDots{
+  margin-top:4px!important;padding:2px 0 4px!important;min-height:26px!important;
+}
+@media (max-width: 760px){
+  /* Mobile: NO < > arrows — pure touch swipe + centered dots */
+  #wbhsNhmDeptsDots .wbhs-nhm-nav-arrow{display:none!important;}
+  /* Balanced, tighter vertical spacing so short AND long hospital cards never clip! */
+  #wbhsNewHospModal .wbhs-nhm-head{padding:12px 16px 14px!important;}
+  #wbhsNewHospModal .wbhs-nhm-body{gap:10px!important;padding:12px 14px 20px!important;}
+  #wbhsNewHospModal .wbhs-nhm-info-box.wbhs-senior-info{gap:8px!important;padding:11px 13px!important;border-radius:14px!important;}
+  #wbhsNewHospModal .wbhs-senior-row{font-size:13.5px!important;line-height:1.38!important;}
+  #wbhsNewHospModal .wbhs-senior-val{font-size:13.5px!important;line-height:1.38!important;}
+  #wbhsNewHospModal .wbhs-senior-phone{font-size:14px!important;}
+  #wbhsNewHospModal details.wbhs-senior-details{padding-top:8px!important;}
+  #wbhsNewHospModal .wbhs-nhm-dept-chip{padding:9px 5px 8px!important;gap:5px!important;}
+  #wbhsNewHospModal .wbhs-nhm-actions{padding:10px 14px calc(12px + env(safe-area-inset-bottom, 0px))!important;}
+}
+@media (min-width: 761px){
+  /* Desktop: show < ... > arrows cleanly around dots */
+  #wbhsNhmDeptsDots .wbhs-nhm-nav-arrow{display:inline-flex!important;}
+}
+
+/* Better contrast on Hospital Modal badges & Doctor Modal body */
+#wbhsNewHospModal #wbhsNhmBadges .wbhs-hc-badge{
+  font-size:12px!important;font-weight:700!important;padding:5px 10px!important;
+}
+#wbhsNewDocModal .wbhs-nhm-info-box{
+  font-size:14px!important;line-height:1.5!important;color:#1e293b!important;
+}
+#wbhsNhmDeptHint{
+  font-size:11.5px!important;font-weight:700!important;color:#6d28d9!important;
+}
+
+/* === v200 Doctor Details Modal: Clean modern cards (no colored left borders) === */
+#wbhsNewDocModal .wbhs-nhm-info-box{
+  background:#f8fafc!important;
+  border:1px solid #e2e8f0!important;
+  border-radius:14px!important;
+  padding:8px 16px!important;
+  box-shadow:none!important;
+}
+#wbhsNewDocModal .wbhs-nhm-info-box > div{
+  padding:8px 0!important;
+  border-bottom:1px solid #eef2f7!important;
+  font-size:13.5px!important;
+  line-height:1.45!important;
+}
+#wbhsNewDocModal .wbhs-nhm-info-box > div:last-child{
+  border-bottom:none!important;
+}
+#wbhsNewDocModal .wbhs-nhm-dept-head{
+  margin-top:20px!important;
+  margin-bottom:10px!important;
+  padding-bottom:6px!important;
+  border-bottom:1px solid #eef2f7!important;
+}
+#wbhsNewDocModal #wbhsNdmAffilHint{
+  color:#64748b!important;
+  font-size:11.5px!important;
+  font-weight:500!important;
+}
+#wbhsNewDocModal .wbhs-ndm-affil-card{
+  background:#ffffff!important;
+  border:1px solid #e5e7eb!important;
+  border-radius:16px!important;
+  padding:15px 16px!important;
+  box-shadow:0 2px 10px rgba(15,23,42,0.04)!important;
+  transition:border-color .16s ease, box-shadow .16s ease, transform .16s ease!important;
+}
+#wbhsNewDocModal .wbhs-ndm-affil-card:hover{
+  border-color:#c4b5fd!important;
+  box-shadow:0 6px 18px rgba(76,29,149,0.08)!important;
+  transform:translateY(-1px)!important;
+}
+:where(button,a,input,select,textarea,summary):focus-visible{
+  outline:2px solid #7c3aed!important;
+  outline-offset:2px!important;
+}
+
+
+
+/* === v200 P2-B: Floating Aty pin & Install toast safe-area spacing === */
+@media (max-width:768px){
+  #wbhsDesktopAtyPin{display:none!important}
+  #wbhsPwaBanner{
+    bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;
+    left:12px!important;
+    right:12px!important;
+    z-index:930!important;
+  }
+}
+@media (min-width:769px){
+  #wbhsDesktopAtyPin{
+    top:auto!important;
+    bottom:24px!important;
+    right:20px!important;
+    transform:none!important;
+    border-radius:999px!important;
+    padding:10px 16px!important;
+    box-shadow:0 10px 26px rgba(109,40,217,0.32)!important;
+    z-index:940!important;
+  }
+  #wbhsPwaBanner{
+    bottom:82px!important;
+    right:20px!important;
+    left:auto!important;
+    z-index:935!important;
+  }
+  footer.wbhs-footer, .wbhs-footer{
+    padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important;
+  }
+}
+
+
+/* === v200 P2-C: Single-Hero Homepage & 4 Primary Actions === */
+#homePage .wbhs-p2c-hero{
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  gap:10px!important;
+}
+#homePage .wbhs-p2c-sub{
+  margin:0!important;
+  max-width:520px!important;
+  font-size:14.5px!important;
+  line-height:1.5!important;
+  color:#475569!important;
+}
+#homePage .wbhs-p2c-actions{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:10px!important;
+  margin-top:6px!important;
+  max-width:560px!important;
+}
+@media (min-width:640px){
+  #homePage .wbhs-p2c-actions{
+    display:flex!important;
+    flex-wrap:wrap!important;
+    gap:10px!important;
+  }
+}
+#homePage .wbhs-p2c-btn{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  padding:11px 16px!important;
+  border-radius:12px!important;
+  border:1px solid #e2e8f0!important;
+  background:#ffffff!important;
+  color:#1e293b!important;
+  font-size:13.5px!important;
+  font-weight:700!important;
+  cursor:pointer!important;
+  box-shadow:0 2px 8px rgba(15,23,42,0.04)!important;
+  transition:transform .14s ease, box-shadow .14s ease, border-color .14s ease!important;
+}
+#homePage .wbhs-p2c-btn:hover{
+  transform:translateY(-1px)!important;
+  border-color:#c4b5fd!important;
+  box-shadow:0 6px 16px rgba(76,29,149,0.10)!important;
+}
+#homePage .wbhs-p2c-btn.wbhs-p2c-primary{
+  background:linear-gradient(135deg,#5b21b6,#7c3aed)!important;
+  border-color:transparent!important;
+  color:#ffffff!important;
+  box-shadow:0 6px 16px rgba(109,40,217,0.26)!important;
+}
+#homePage .wbhs-p2c-btn.wbhs-p2c-aty{
+  background:#f5f3ff!important;
+  border-color:#ddd6fe!important;
+  color:#5b21b6!important;
+}
+
+/* v216W Hospital Detail Modal Card (Address + Helpline + Collapsible WBHS Rule Details) */
+.wbhs-nhm-info-box.wbhs-nhm-card-v216{
+  background:#ffffff!important;
+  border:1px solid #e2e8f0!important;
+  border-radius:16px!important;
+  padding:16px 16px 14px!important;
+  box-shadow:0 2px 10px rgba(15,23,42,.04)!important;
+  margin-bottom:14px!important;
+}
+.wbhs-nhm-info-box.wbhs-nhm-card-v216 > div{
+  border-bottom:none!important;
+  padding:0!important;
+}
+.wbhs-nhm-row{
+  display:flex!important;
+  align-items:flex-start!important;
+  gap:12px!important;
+  margin-bottom:12px!important;
+}
+.wbhs-nhm-ico{
+  width:34px!important;
+  height:34px!important;
+  border-radius:999px!important;
+  background:#f3e8ff!important;
+  color:#6d28d9!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  font-size:14px!important;
+  flex:0 0 34px!important;
+  margin-top:1px!important;
+}
+.wbhs-nhm-row-txt{min-width:0!important;flex:1!important;}
+.wbhs-nhm-lbl{
+  font-size:11px!important;font-weight:700!important;letter-spacing:.05em!important;
+  text-transform:uppercase!important;color:#64748b!important;line-height:1.25!important;margin-bottom:2px!important;
+}
+.wbhs-nhm-val{
+  font-size:14px!important;font-weight:700!important;color:#0f172a!important;line-height:1.42!important;word-break:break-word!important;
+}
+.wbhs-nhm-val-phone{color:#5b21b6!important;}
+.wbhs-nhm-divider{border-top:1px dashed #cbd5e1!important;margin:12px 0 10px!important;height:0!important;}
+.wbhs-nhm-rule-det{margin:0!important;}
+.wbhs-nhm-rule-sum{
+  list-style:none!important;display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:10px!important;cursor:pointer!important;padding:4px 2px!important;user-select:none!important;
+}
+.wbhs-nhm-rule-sum::-webkit-details-marker{display:none!important;}
+.wbhs-nhm-rule-sum-l{
+  display:inline-flex!important;align-items:center!important;gap:7px!important;
+  font-size:13.5px!important;font-weight:700!important;color:#4c1d95!important;
+}
+.wbhs-nhm-rule-sum-l i{color:#6d28d9!important;font-size:13px!important;}
+.wbhs-nhm-rule-sum-r{
+  display:inline-flex!important;align-items:center!important;gap:5px!important;
+  font-size:12px!important;font-weight:600!important;color:#6d28d9!important;white-space:nowrap!important;
+}
+.wbhs-nhm-chev{transition:transform .2s ease!important;font-size:11px!important;}
+.wbhs-nhm-rule-det[open] .wbhs-nhm-chev{transform:rotate(180deg)!important;}
+.wbhs-nhm-rule-body{
+  margin-top:8px!important;background:#f8fafc!important;border:1px solid #e2e8f0!important;
+  border-radius:12px!important;padding:12px 13px!important;display:flex!important;flex-direction:column!important;gap:8px!important;
+}
+.wbhs-nhm-rule-line{font-size:13px!important;line-height:1.48!important;color:#334155!important;}
+.wbhs-nhm-rule-line strong{color:#0f172a!important;font-weight:700!important;}
+
+/* === v219U PWA Fix: Lock Hero H1 Color & Size (matches live browser) === */
+#homePage .hero h1,
+#wbhsHeroSplash h1{
+  color:#2b1154!important;
+  font-weight:800!important;
+  letter-spacing:-1.2px!important;
+  line-height:1.08!important;
+}
+#homePage .hero h1 span,
+#wbhsHeroSplash h1 span{
+  color:#7b38b0!important;
+}
+@media (max-width:640px){
+  #homePage .hero h1,
+  #wbhsHeroSplash h1{
+    font-size:clamp(31px,8.8vw,40px)!important;
+  }
+}
