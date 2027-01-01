@@ -21,3 +21,10 @@ Independent, mobile-first Progressive Web App for `https://admin.myhealthmentor.
 - **Phase 2 (Complete):** Simplified 4-step Circular Upload (`admin-publish-order`: `stage` → `verify` → `approve_and_publish`) with **no manual Document UUID, Storage Path, or Snapshot JSON**. Live Circular library & Bell Notice publishing (`wbhs_updates`).
 - **Phase 3 (Next — Backend Contract Verification Needed):** Hospital / Doctor / Department full CRUD & User Corrections Approve/Reject wired via `wbhs-admin-api`.
 - **Phase 4 (Next):** Knowledge Base editor, Forms PDF manager, CSV Import/Export, Activity Logs, Analytics & OCR Page Workspace.
+
+
+## Orders workspace v14
+- Order cards open a complete metadata view using the existing `admin-ops-v2` `get_order` action.
+- OCR Pages / Edit opens the existing page editor and publish workflow.
+- Added 25-record paging and Enter-to-search.
+- All existing admin modules, authentication and Supabase endpoints are retained.

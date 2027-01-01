@@ -176,3 +176,43 @@ pre.ocr-box{background:#0f172a;color:#e2e8f0;border-radius:11px;padding:11px;fon
 #bContent{min-height:240px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.55}
 
 .bnav{grid-template-columns:repeat(6,1fr) !important}
+
+/* Orders workspace refresh v14 */
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px}
+.section-heading h2{margin:3px 0 4px;font-size:21px;letter-spacing:-.03em;color:#211544}
+.section-heading p{margin:0;color:#64748b;font-size:12px;line-height:1.45;max-width:560px}
+.eyebrow{font-size:9px;font-weight:900;letter-spacing:.14em;color:#7c3aed}
+.section-icon{display:grid;place-items:center;width:46px;height:46px;flex:0 0 46px;border-radius:15px;background:#ede9fe;font-size:22px}
+.orders-list-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:16px 2px 9px}
+.orders-list-head b{font-size:13px;color:#241a42}
+.orders-list-head span{font-size:10px;color:#64748b;text-align:right}
+.orders-list{display:grid;grid-template-columns:1fr;gap:9px}
+.order-card{border:1px solid #e7e2f2;border-radius:15px;background:linear-gradient(180deg,#fff,#fdfcff);overflow:hidden;box-shadow:0 3px 12px rgba(35,20,75,.045);transition:border-color .15s,box-shadow .15s}
+.order-card:hover{border-color:#c4b5fd;box-shadow:0 8px 22px rgba(76,29,149,.09)}
+.order-main{display:block;width:100%;padding:13px 14px 10px;text-align:left;border:0;background:transparent;cursor:pointer;color:inherit}
+.order-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
+.order-memo{font-size:12px;font-weight:900;color:#5b21b6;background:#f3e8ff;padding:5px 9px;border-radius:8px;overflow-wrap:anywhere}
+.order-subject{font-size:14px;font-weight:800;line-height:1.38;color:#1e293b;margin-bottom:8px}
+.order-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#64748b;font-size:10.5px}
+.order-meta span:last-child{color:#6d28d9;font-weight:800}
+.order-actions{display:flex;flex-wrap:wrap;gap:6px;padding:9px 12px 12px;border-top:1px solid #f1edf8;background:#fcfbff}
+.order-actions .btn{font-size:11px;padding:7px 10px}
+.order-detail{margin:12px 0 16px;padding:15px;border:1px solid #c4b5fd;border-radius:16px;background:linear-gradient(145deg,#faf7ff,#fff);box-shadow:0 8px 25px rgba(76,29,149,.08);scroll-margin-top:76px}
+.order-detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:13px}
+.order-detail-head h3{font-size:20px;color:#3b0764;margin:4px 0}
+.order-detail-head p{font-size:12px;color:#475569;margin:0;line-height:1.45}
+.order-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 15px}
+.order-field{padding:9px 10px;border:1px solid #ede9fe;border-radius:10px;background:#fff;min-width:0}
+.order-field small{display:block;color:#7c3aed;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.order-field div{font-size:12px;color:#1e293b;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}
+.order-detail h4{font-size:12px;margin:12px 0 7px;color:#312e81}
+.order-file{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px;border:1px solid #e9e5f5;border-radius:10px;background:#fff;margin-bottom:6px}
+.order-file b{display:block;font-size:11px;overflow-wrap:anywhere}
+.order-file small{display:block;font-size:9px;color:#64748b;margin-top:3px;overflow-wrap:anywhere}
+.order-detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.order-detail-loading,.empty-state{padding:22px 14px;text-align:center;border:1px dashed #c4b5fd;border-radius:13px;color:#6b7280;font-size:12px;background:#faf8ff}
+.order-pager{justify-content:center;gap:16px;margin:12px 0 2px}
+.order-pager span{font-size:11px;color:#64748b}
+@media(min-width:760px){.orders-list{grid-template-columns:repeat(2,minmax(0,1fr))}.order-detail-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.order-detail{padding:18px}}
+@media(max-width:420px){.order-detail-grid{grid-template-columns:1fr}.order-actions .btn{flex:1 1 auto}.orders-list-head{align-items:flex-start;flex-direction:column;gap:3px}}
+.order-pdf-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 6px}.order-pdf-tools span{font-size:9px;color:#64748b}.order-pdf-frame{display:block;width:100%;height:min(72vh,760px);border:1px solid #ddd6fe;border-radius:12px;background:#f8fafc}

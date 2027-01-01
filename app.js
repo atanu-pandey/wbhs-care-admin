@@ -1,4 +1,4 @@
-/* WBHS Care Admin PWA v12 - Full Catalog CRUD + CSV Import/Export + Ops v2
+/* WBHS Care Admin PWA v14 - Full Catalog CRUD + CSV Import/Export + Ops v2
  * Zero loadAll() at login. Non-blocking 6-count summary with 45s TTL cache.
  * Zero service-role keys. Role-verified via Supabase Auth (app_metadata.role === "admin").
  * Endpoints:
@@ -33,6 +33,7 @@
   let kbRowsCache = [];
   let formsRowsCache = [];
   let stagedOrder = null;
+  let circOffset = 0;
   let csvValidatedSignature = "";
 
   const $ = (id) => document.getElementById(id);
@@ -403,7 +404,7 @@
     const q = $("circSearch").value.trim();
     setStatus("circStatus", "Loading circulars via admin-ops-v2…");
     try {
-      const payload = { action: "list_orders", limit: 25, offset: 0 };
+      const payload = { action: "list_orders", limit: PAGE_SIZE, offset: circOffset };
       if (q) payload.search = q;
       const out = await opsPost(payload);
       const rows = Array.isArray(out.data) ? out.data : [];
@@ -416,28 +417,77 @@
         const isPub = !isArch && (pubLow === "published" || pubLow === "live");
         const st = isArch ? "archived" : (pubLow || revLow || "staged");
         const badgeCls = isPub ? "badge ok" : (isArch ? "badge err" : "badge warn");
-        return `<div class="list-item">
-          <div class="list-item-head">
-            <span class="badge">${esc(o.memo_no || o.order_no || "Order")}</span>
-            <span class="${badgeCls}">${esc(st)}</span>
-          </div>
-          <div style="font-size:13.5px;font-weight:700;margin-bottom:2px">${esc(o.title_subject || o.title_en || o.subject || "Untitled")}</div>
-          <div class="muted" style="font-size:11px">${esc((o.issue_date || o.order_date || "").slice(0, 10))}</div>
-          ${docId ? `<div class="row-actions">
-            ${!isArch ? `<button type="button" class="btn ${isPub ? "btn-outline" : "btn-ok"} btn-sm" onclick="window.__opsOpenPages('${esc(docId)}')">${isPub ? "Pages / Edit" : "Pages & Publish"}</button>` : ""}
-            <button type="button" class="btn btn-outline btn-sm" onclick="window.__opsStatus('${esc(docId)}')">Status</button>
+        return `<article class="order-card" data-order-card="${esc(docId)}">
+          <button type="button" class="order-main" data-order-view="${esc(docId)}" aria-label="View ${esc(o.memo_no || o.order_no || "order")}">
+            <div class="order-card-top"><span class="order-memo">${esc(o.memo_no || o.order_no || "Order")}</span><span class="${badgeCls}">${esc(st)}</span></div>
+            <div class="order-subject">${esc(o.title_subject || o.title_en || o.subject || "Untitled")}</div>
+            <div class="order-meta"><span>📅 ${esc((o.issue_date || o.order_date || "Date not recorded").slice(0, 10))}</span><span>↗ View full order details</span></div>
+          </button>
+          ${docId ? `<div class="order-actions">
+            <button type="button" class="btn btn-primary btn-sm" data-order-view="${esc(docId)}">View Order</button>
+            ${!isArch ? `<button type="button" class="btn btn-ok btn-sm" onclick="window.__opsOpenPages('${esc(docId)}')">${isPub ? "OCR Pages / Edit" : "Review & Publish"}</button>` : ""}
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.__opsStatus('${esc(docId)}')">Job Status</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="window.__opsRetry('${esc(docId)}','retry_order_ocr')">Retry OCR</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="window.__opsRetry('${esc(docId)}','retry_order_indexing')">Retry Index</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="window.__opsMutate('${esc(docId)}','${isArch ? "restore_order" : "archive_order"}')">${isArch ? "Restore" : "Archive"}</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="window.__opsMutate('${esc(docId)}','unpublish_order')">Unpublish</button>
             ${!isPub ? `<button type="button" class="btn btn-danger btn-sm" onclick="window.__opsDelete('${esc(docId)}','${esc(o.memo_no || o.order_no || "Order")}')">Delete</button>` : ""}
           </div>` : ""}
-        </div>`;
-      }).join("") : '<div class="muted">No matching circulars found.</div>';
+        </article>`;
+      }).join("") : '<div class="empty-state">No matching orders found. Try a memo number or subject keyword.</div>';
+      const pager = $("circPager");
+      if (pager) pager.innerHTML = `<button type="button" class="btn btn-outline btn-sm" id="circPrev" ${circOffset === 0 ? "disabled" : ""}>← Previous</button><span>Showing ${circOffset + 1}–${circOffset + rows.length}</span><button type="button" class="btn btn-outline btn-sm" id="circNext" ${rows.length < PAGE_SIZE ? "disabled" : ""}>Next →</button>`;
+      $("circPrev")?.addEventListener("click", () => { circOffset = Math.max(0, circOffset - PAGE_SIZE); loadCirculars(); });
+      $("circNext")?.addEventListener("click", () => { circOffset += PAGE_SIZE; loadCirculars(); });
     } catch (err) {
       setStatus("circStatus", `Could not load circulars: ${err.message || err}`, "err");
     }
   }
+
+  window.__opsViewOrder = async (docId) => {
+    if (!requireOnline("circStatus")) return;
+    const host = $("circDetailHost");
+    if (!host) return;
+    host.innerHTML = '<div class="order-detail-loading">Loading complete order record…</div>';
+    try {
+      const out = await opsPost({ action: "get_order", document_id: docId });
+      const doc = out.data || out.document || out.order || {};
+      const files = Array.isArray(out.files) ? out.files : (Array.isArray(out.data?.files) ? out.data.files : []);
+      const memo = doc.memo_no || doc.order_no || "Order details";
+      const title = doc.title_subject || doc.title_en || doc.subject || "Untitled order";
+      const fields = [
+        ["Memo number", memo], ["Issue date", doc.issue_date || doc.order_date],
+        ["Subject", title], ["Document type", doc.document_type], ["Language", doc.language],
+        ["Publication state", doc.publication_state || doc.status], ["Review status", doc.review_status],
+        ["Category", doc.category], ["Created", doc.created_at], ["Updated", doc.updated_at],
+        ["Summary (English)", doc.summary_en], ["Summary (বাংলা)", doc.summary_bn]
+      ].filter(([,v]) => v !== null && v !== undefined && String(v).trim() !== "");
+      let fileRows = files.length ? files.map((f,i) => `<div class="order-file"><div><b>${esc(f.original_file_name || f.file_name || `PDF file ${i+1}`)}</b><small>${esc(f.storage_bucket || "wbhs-orders")} · ${esc(f.storage_path || "Storage path unavailable")}</small></div><span class="badge ${f.is_canonical_copy ? "ok" : ""}">${f.is_canonical_copy ? "Canonical" : "Attached"}</span></div>`).join("") : '<div class="muted">No file metadata was returned for this order.</div>';
+      let pdfFrame = "";
+      const canonical = files.find((f) => f.is_canonical_copy && f.storage_path) || files.find((f) => f.storage_path);
+      if (canonical && sb?.storage) {
+        const signed = await sb.storage.from(canonical.storage_bucket || "wbhs-orders").createSignedUrl(canonical.storage_path, 300);
+        if (!signed.error && signed.data?.signedUrl) {
+          pdfFrame = `<div class="order-pdf-tools"><a class="btn btn-outline btn-sm" href="${esc(signed.data.signedUrl)}" target="_blank" rel="noopener">Open PDF in new tab ↗</a><span>Secure link expires in 5 minutes</span></div><iframe class="order-pdf-frame" title="${esc(memo)} PDF" src="${esc(signed.data.signedUrl)}#toolbar=1" loading="lazy"></iframe>`;
+        } else {
+          pdfFrame = `<div class="status warn">PDF preview unavailable: ${esc(signed.error?.message || "Storage access denied")}. You can still inspect metadata and OCR pages.</div>`;
+        }
+      }
+      host.innerHTML = `<section class="order-detail">
+        <div class="order-detail-head"><div><span class="eyebrow">ORDER RECORD</span><h3>${esc(memo)}</h3><p>${esc(title)}</p></div><button type="button" class="btn btn-outline btn-sm" id="closeOrderDetail">Close</button></div>
+        <div class="order-detail-grid">${fields.map(([k,v]) => `<div class="order-field"><small>${esc(k)}</small><div>${esc(v)}</div></div>`).join("")}</div>
+        <h4>Attached files</h4>${fileRows}${pdfFrame}
+        <div class="order-detail-actions"><button type="button" class="btn btn-primary btn-sm" id="detailEditPages">Open OCR Pages &amp; Edit</button><button type="button" class="btn btn-outline btn-sm" id="detailRefresh">Refresh details</button></div>
+      </section>`;
+      $("closeOrderDetail").onclick = () => { host.innerHTML = ""; };
+      $("detailEditPages").onclick = () => window.__opsOpenPages(docId);
+      $("detailRefresh").onclick = () => window.__opsViewOrder(docId);
+      host.scrollIntoView({behavior:"smooth",block:"start"});
+    } catch (err) {
+      host.innerHTML = `<div class="status err">Could not open order: ${esc(err.message || err)} <button type="button" class="btn btn-outline btn-sm" id="retryOrderDetail">Retry</button></div>`;
+      $("retryOrderDetail")?.addEventListener("click", () => window.__opsViewOrder(docId));
+    }
+  };
 
   window.__opsStatus = async (docId) => {
     setStatus("circStatus", "Checking processing & job status…");
@@ -1512,7 +1562,12 @@ Write your article in Markdown…">${esc(r.content_markdown || "")}</textarea>
     $("btnVerifyOrder").onclick = handleVerify;
     $("btnPublishOrder").onclick = handlePublish;
     $("btnResetUpload").onclick = resetUpload;
-    $("circSearchBtn").onclick = loadCirculars;
+    $("circSearchBtn").onclick = () => { circOffset = 0; $("circDetailHost").innerHTML = ""; loadCirculars(); };
+    $("circSearch").addEventListener("keydown", (e) => { if (e.key === "Enter") { circOffset = 0; $("circDetailHost").innerHTML = ""; loadCirculars(); } });
+    $("circList").addEventListener("click", (e) => {
+      const trigger = e.target.closest("[data-order-view]");
+      if (trigger) window.__opsViewOrder(trigger.dataset.orderView);
+    });
 
     $("dirSearchBtn").onclick = () => { dirOffset = 0; loadDirectory(); };
     $("dirFilter").onchange = () => { dirOffset = 0; loadDirectory(); };

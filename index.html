@@ -9,7 +9,7 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-  <link rel="stylesheet" href="/app.css?v=12" />
+  <link rel="stylesheet" href="/app.css?v=14" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"
           onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js'"></script>
 </head>
@@ -254,14 +254,17 @@
       <!-- 2. MANAGE CIRCULARS -->
       <section id="view-circulars" class="view">
         <div class="card">
-          <h2>Manage Circulars / Orders</h2>
+          <div class="section-heading"><div><span class="eyebrow">DOCUMENT CONTROL</span><h2>Orders &amp; Circulars</h2><p>Search, inspect full records, edit OCR pages, publish and manage processing.</p></div><span class="section-icon">📑</span></div>
           <div class="search-bar" style="margin-top:8px">
             <input id="circSearch" type="search" placeholder="Search memo no. or subject…" />
             <button type="button" id="circSearchBtn" class="btn btn-primary btn-sm">Go</button>
           </div>
           <div id="circStatus" class="status hidden"></div>
+          <div id="circDetailHost"></div>
           <div id="circEditorHost"></div>
-          <div id="circList"></div>
+          <div class="orders-list-head"><b>Order register</b><span>Tap any order to open its complete record</span></div>
+          <div id="circList" class="orders-list"></div>
+          <div id="circPager" class="pager order-pager"></div>
         </div>
       </section>
 
@@ -474,6 +477,6 @@
     </nav>
   </div>
 
-  <script src="/app.js?v=12"></script>
+  <script src="/app.js?v=14"></script>
 </body>
 </html>
