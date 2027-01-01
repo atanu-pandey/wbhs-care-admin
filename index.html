@@ -9,7 +9,7 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-  <link rel="stylesheet" href="/app.css?v=11" />
+  <link rel="stylesheet" href="/app.css?v=12" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"
           onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js'"></script>
 </head>
@@ -143,9 +143,14 @@
             <span class="w-txt"><b>9. Advanced Tools</b><small>CSV Export/Import (dry-run), Activity Logs</small></span>
             <span class="w-arr">›</span>
           </button>
+          <button type="button" class="work-btn" data-nav="blog">
+            <span class="w-ico">✍️</span>
+            <span class="w-txt"><b>10. Blog Studio</b><small>Create, review &amp; publish SEO blog posts (EN / বাংলা)</small></span>
+            <span class="w-arr">›</span>
+          </button>
           <button type="button" class="work-btn" data-nav="settings">
             <span class="w-ico">⚙</span>
-            <span class="w-txt"><b>10. Settings / Logout</b><small>Session, offline rules &amp; PWA install</small></span>
+            <span class="w-txt"><b>11. Settings / Logout</b><small>Session, offline rules &amp; PWA install</small></span>
             <span class="w-arr">›</span>
           </button>
         </div>
@@ -418,13 +423,38 @@
         </div>
       </section>
 
-      <!-- 10. SETTINGS / LOGOUT -->
+            <!-- 10. BLOG STUDIO -->
+      <section id="view-blog" class="view">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <h2 style="margin:0">Blog Studio</h2>
+            <button type="button" id="blogNewBtn" class="btn btn-primary btn-sm">+ New Post</button>
+          </div>
+          <p class="muted" style="margin-top:0">Draft → Review → Published → Archived workflow. Uses <code>admin_blog_posts</code> RLS (no hard delete).</p>
+          <div class="row-actions" style="gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <input type="search" id="blogSearch" placeholder="Search title, slug, category…" style="flex:1;min-width:160px" />
+            <select id="blogFilter" style="width:auto;min-width:130px">
+              <option value="">All Statuses</option>
+              <option value="draft">draft</option>
+              <option value="review">review</option>
+              <option value="published">published</option>
+              <option value="archived">archived</option>
+            </select>
+            <button type="button" id="blogSearchBtn" class="btn btn-outline btn-sm">Refresh</button>
+          </div>
+          <div id="blogStatus" class="status hidden"></div>
+          <div id="blogEditorHost"></div>
+          <div id="blogList" style="margin-top:10px"></div>
+        </div>
+      </section>
+
+      <!-- 11. SETTINGS / LOGOUT -->
       <section id="view-settings" class="view">
         <div class="card">
           <h2>Settings &amp; Session</h2>
           <div class="kv"><span>Signed in as</span><b id="setEmail">—</b></div>
           <div class="kv"><span>App Mode</span><b id="setPwaMode">Browser</b></div>
-          <div class="kv"><span>PWA Version</span><b>v11 (1-tap Pages & Publish LIVE)</b></div>
+          <div class="kv"><span>PWA Version</span><b>v12 (Blog Studio + 1-tap Pages & Publish)</b></div>
           <div class="kv"><span>Last Module</span><b id="setLastMod">Home</b></div>
           <div class="row-actions" style="margin-top:14px">
             <button type="button" id="btnInstallSet" class="btn btn-outline hidden">Install Admin App</button>
@@ -439,10 +469,11 @@
       <button type="button" data-nav="upload"><span class="ico">⬆</span><span>Upload</span></button>
       <button type="button" data-nav="circulars"><span class="ico">📄</span><span>Orders</span></button>
       <button type="button" data-nav="directory"><span class="ico">🏥</span><span>Dir</span></button>
+      <button type="button" data-nav="blog"><span class="ico">✍️</span><span>Blog</span></button>
       <button type="button" data-nav="advanced"><span class="ico">🛠</span><span>Tools</span></button>
     </nav>
   </div>
 
-  <script src="/app.js?v=11"></script>
+  <script src="/app.js?v=12"></script>
 </body>
 </html>

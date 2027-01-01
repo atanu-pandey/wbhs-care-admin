@@ -1,4 +1,4 @@
-/* WBHS Care Admin PWA v11 - Full Catalog CRUD + CSV Import/Export + Ops v2
+/* WBHS Care Admin PWA v12 - Full Catalog CRUD + CSV Import/Export + Ops v2
  * Zero loadAll() at login. Non-blocking 6-count summary with 45s TTL cache.
  * Zero service-role keys. Role-verified via Supabase Auth (app_metadata.role === "admin").
  * Endpoints:
@@ -178,6 +178,7 @@
       $("kbEditorHost").innerHTML = "";
       loadKnowledge();
     }
+    if (viewName === "blog") { $("blogEditorHost").innerHTML = ""; loadBlogPosts(); }
     if (viewName === "notices") {
       $("formsEditorHost").innerHTML = "";
       loadForms();
@@ -1155,6 +1156,303 @@
   }
 
   /* ---------- Event Binding ---------- */
+
+  // ===== BLOG STUDIO (v12) — direct RLS PostgREST on public.admin_blog_posts =====
+  let blogRowsCache = [];
+
+  function slugifyBlog(str) {
+    return String(str || "")
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[^a-z0-9\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-")
+      .slice(0, 120);
+  }
+
+  function renderBlogMarkdownPreview(md) {
+    const lines = esc(md || "").split(/\r?\n/);
+    let html = "", inUl = false;
+    const inline = (s) => s
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*(.+?)\*/g, "<em>$1</em>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>");
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line) { if (inUl) { html += "</ul>"; inUl = false; } continue; }
+      if (line.startsWith("### ")) { if (inUl) { html += "</ul>"; inUl = false; } html += `<h3>${inline(line.slice(4))}</h3>`; }
+      else if (line.startsWith("## ")) { if (inUl) { html += "</ul>"; inUl = false; } html += `<h2>${inline(line.slice(3))}</h2>`; }
+      else if (line.startsWith("# ")) { if (inUl) { html += "</ul>"; inUl = false; } html += `<h1>${inline(line.slice(2))}</h1>`; }
+      else if (/^[-*]\s+/.test(line)) { if (!inUl) { html += "<ul>"; inUl = true; } html += `<li>${inline(line.replace(/^[-*]\s+/, ""))}</li>`; }
+      else { if (inUl) { html += "</ul>"; inUl = false; } html += `<p>${inline(line)}</p>`; }
+    }
+    if (inUl) html += "</ul>";
+    return html || '<p class="muted">Nothing to preview yet.</p>';
+  }
+
+  async function blogRest(path, opts = {}) {
+    const tok = await getToken();
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      ...opts,
+      headers: {
+        apikey: PUBLISHABLE_KEY,
+        Authorization: `Bearer ${tok}`,
+        "Content-Type": "application/json",
+        ...(opts.headers || {})
+      }
+    });
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (_) {}
+    if (!res.ok) {
+      const msg = (data && (data.message || data.hint || data.error)) || `HTTP ${res.status}`;
+      throw new Error(msg);
+    }
+    return data;
+  }
+
+  async function loadBlogPosts() {
+    if (!requireOnline("blogStatus")) return;
+    setStatus("blogStatus", "Loading blog posts…");
+    try {
+      const statusFilter = ($("blogFilter")?.value || "").trim();
+      const q = ($("blogSearch")?.value || "").trim().toLowerCase();
+      let path = "admin_blog_posts?select=blog_post_id,slug,title,excerpt,content_markdown,language,category,tags,cover_image_url,seo_title,meta_description,canonical_url,status,author_name,published_at,updated_at&order=updated_at.desc&limit=100";
+      if (statusFilter) path += `&status=eq.${encodeURIComponent(statusFilter)}`;
+      const rows = await blogRest(path);
+      blogRowsCache = Array.isArray(rows) ? rows : [];
+      const filtered = q
+        ? blogRowsCache.filter((r) => [r.title, r.slug, r.category, r.language, (r.tags || []).join(" ")].join(" ").toLowerCase().includes(q))
+        : blogRowsCache;
+      hideEl("blogStatus");
+      renderBlogList(filtered);
+    } catch (err) {
+      setStatus("blogStatus", `Blog load failed: ${err.message || err}`, "err");
+    }
+  }
+
+  function renderBlogList(rows) {
+    const host = $("blogList");
+    if (!host) return;
+    if (!rows.length) {
+      host.innerHTML = `<div class="muted" style="padding:14px 4px">No blog posts found. Tap <b>+ New Post</b> to write your first post.</div>`;
+      return;
+    }
+    host.innerHTML = rows.map((r) => {
+      const st = esc(r.status || "draft");
+      const dt = r.updated_at ? new Date(r.updated_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "";
+      const liveLink = r.status === "published" && r.slug
+        ? `<a class="btn btn-outline btn-sm" href="https://www.myhealthmentor.in/blog/${encodeURIComponent(r.slug)}/" target="_blank" rel="noopener">View Live ↗</a>`
+        : "";
+      const tagsTxt = Array.isArray(r.tags) && r.tags.length ? r.tags.join(", ") : "";
+      return `
+        <div class="blog-item">
+          <div class="blog-item-head">
+            <div>
+              <div style="font-weight:800;font-size:15px;color:#0f172a">${esc(r.title)}</div>
+              <div class="muted" style="font-size:12px;margin-top:2px">/${esc(r.slug)} · ${esc((r.language || "en").toUpperCase())}${r.category ? " · " + esc(r.category) : ""}${dt ? " · " + dt : ""}</div>
+              ${tagsTxt ? `<div class="muted" style="font-size:11.5px;margin-top:2px">Tags: ${esc(tagsTxt)}</div>` : ""}
+            </div>
+            <span class="blog-badge ${st}">${st}</span>
+          </div>
+          <div class="row-actions" style="margin-top:10px;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn btn-primary btn-sm" data-blog-edit="${esc(r.blog_post_id)}">Edit</button>
+            ${liveLink}
+            ${r.status !== "archived" ? `<button type="button" class="btn btn-outline btn-sm" data-blog-archive="${esc(r.blog_post_id)}">Archive</button>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+    host.querySelectorAll("[data-blog-edit]").forEach((btn) => {
+      btn.onclick = () => {
+        const rec = blogRowsCache.find((x) => x.blog_post_id === btn.dataset.blogEdit);
+        if (rec) openBlogEditor(rec);
+      };
+    });
+    host.querySelectorAll("[data-blog-archive]").forEach((btn) => {
+      btn.onclick = () => archiveBlogPost(btn.dataset.blogArchive);
+    });
+  }
+
+  function openBlogEditor(rec = null) {
+    const host = $("blogEditorHost");
+    if (!host) return;
+    const r = rec || {
+      blog_post_id: "", title: "", slug: "", excerpt: "", content_markdown: "",
+      language: "en", category: "WBHS Guide", tags: [], cover_image_url: "",
+      seo_title: "", meta_description: "", canonical_url: "", author_name: "My Health Mentor", status: "draft"
+    };
+    const isEdit = !!r.blog_post_id;
+    host.innerHTML = `
+      <div class="blog-editor">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <h3 style="margin:0">${isEdit ? "Edit Blog Post" : "New Blog Post"}</h3>
+          <button type="button" id="blogCancelBtn" class="btn btn-outline btn-sm">Cancel</button>
+        </div>
+        <div class="blog-grid-2">
+          <div>
+            <label>Title *</label>
+            <input id="bTitle" value="${esc(r.title)}" maxlength="200" placeholder="e.g. WBHS Cashless Limit ₹5 Lakh Explained" />
+          </div>
+          <div>
+            <label>Slug * (auto-generated if blank)</label>
+            <input id="bSlug" value="${esc(r.slug)}" maxlength="180" placeholder="wbhs-cashless-limit-5-lakh" />
+          </div>
+        </div>
+        <div class="blog-grid-2">
+          <div>
+            <label>Language</label>
+            <select id="bLang">
+              <option value="en"${r.language === "en" ? " selected" : ""}>English (en)</option>
+              <option value="bn"${r.language === "bn" ? " selected" : ""}>বাংলা (bn)</option>
+              <option value="both"${r.language === "both" ? " selected" : ""}>Bilingual (both)</option>
+            </select>
+          </div>
+          <div>
+            <label>Status</label>
+            <select id="bStatus">
+              <option value="draft"${r.status === "draft" ? " selected" : ""}>draft</option>
+              <option value="review"${r.status === "review" ? " selected" : ""}>review</option>
+              <option value="published"${r.status === "published" ? " selected" : ""}>published</option>
+              <option value="archived"${r.status === "archived" ? " selected" : ""}>archived</option>
+            </select>
+          </div>
+        </div>
+        <div class="blog-grid-2">
+          <div>
+            <label>Category</label>
+            <input id="bCategory" value="${esc(r.category || "")}" placeholder="WBHS Guide / Claims / Orders" />
+          </div>
+          <div>
+            <label>Tags (comma separated)</label>
+            <input id="bTags" value="${esc(Array.isArray(r.tags) ? r.tags.join(", ") : "")}" placeholder="wbhs, cashless, 81-f" />
+          </div>
+        </div>
+        <div class="blog-grid-2">
+          <div>
+            <label>Author Name</label>
+            <input id="bAuthor" value="${esc(r.author_name || "My Health Mentor")}" />
+          </div>
+          <div>
+            <label>Cover Image URL (optional)</label>
+            <input id="bCover" value="${esc(r.cover_image_url || "")}" placeholder="https://..." />
+          </div>
+        </div>
+        <label>Excerpt (short summary shown on listing card)</label>
+        <textarea id="bExcerpt" rows="2" maxlength="400" placeholder="1–2 crisp sentences summarizing this article…">${esc(r.excerpt || "")}</textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+          <label style="margin:0">Content (Markdown) *</label>
+          <button type="button" id="bPreviewBtn" class="btn btn-outline btn-sm">Toggle Preview</button>
+        </div>
+        <textarea id="bContent" rows="9" placeholder="## Heading
+Write your article in Markdown…">${esc(r.content_markdown || "")}</textarea>
+        <div id="bPreviewBox" class="blog-preview hidden"></div>
+        <div class="blog-grid-2">
+          <div>
+            <label>SEO Title (optional, ~60 chars)</label>
+            <input id="bSeoTitle" value="${esc(r.seo_title || "")}" maxlength="120" />
+          </div>
+          <div>
+            <label>Canonical URL (optional)</label>
+            <input id="bCanonical" value="${esc(r.canonical_url || "")}" placeholder="https://www.myhealthmentor.in/blog/your-slug/" />
+          </div>
+        </div>
+        <label>Meta Description (optional, ~155 chars)</label>
+        <textarea id="bMetaDesc" rows="2" maxlength="240">${esc(r.meta_description || "")}</textarea>
+        <div class="row-actions" style="margin-top:12px;gap:8px;flex-wrap:wrap">
+          <button type="button" id="blogSaveBtn" class="btn btn-primary">${isEdit ? "Save Changes" : "Create Post"}</button>
+          <button type="button" id="blogCancelBtn2" class="btn btn-outline">Close</button>
+        </div>
+      </div>
+    `;
+    $("bTitle").addEventListener("input", () => {
+      if (!isEdit && !$("bSlug").dataset.touched) $("bSlug").value = slugifyBlog($("bTitle").value);
+    });
+    $("bSlug").addEventListener("input", () => { $("bSlug").dataset.touched = "1"; });
+    $("bPreviewBtn").onclick = () => {
+      const box = $("bPreviewBox");
+      box.classList.toggle("hidden");
+      if (!box.classList.contains("hidden")) box.innerHTML = renderBlogMarkdownPreview($("bContent").value);
+    };
+    const close = () => { host.innerHTML = ""; };
+    $("blogCancelBtn").onclick = $("blogCancelBtn2").onclick = close;
+    $("blogSaveBtn").onclick = async () => {
+      if (!requireOnline("blogStatus")) return;
+      const title = $("bTitle").value.trim();
+      const slug = slugifyBlog($("bSlug").value || title);
+      const content = $("bContent").value.trim();
+      if (!title || !slug || !content) {
+        setStatus("blogStatus", "Title, valid slug, and Markdown content are required.", "err");
+        return;
+      }
+      const status = $("bStatus").value;
+      const tags = $("bTags").value.split(",").map((t) => t.trim()).filter(Boolean);
+      const { data: sessionData } = await sb.auth.getSession();
+      const uid = sessionData?.session?.user?.id || null;
+      const nowIso = new Date().toISOString();
+      const payload = {
+        title,
+        slug,
+        excerpt: $("bExcerpt").value.trim() || null,
+        content_markdown: content,
+        language: $("bLang").value,
+        category: $("bCategory").value.trim() || null,
+        tags,
+        cover_image_url: $("bCover").value.trim() || null,
+        seo_title: $("bSeoTitle").value.trim() || null,
+        meta_description: $("bMetaDesc").value.trim() || null,
+        canonical_url: $("bCanonical").value.trim() || `https://www.myhealthmentor.in/blog/${encodeURIComponent(slug)}/`,
+        author_name: $("bAuthor").value.trim() || "My Health Mentor",
+        status,
+        updated_by: uid,
+        updated_at: nowIso
+      };
+      if (status === "published") {
+        payload.published_at = r.published_at || nowIso;
+      }
+      if (!isEdit) payload.created_by = uid;
+      try {
+        setStatus("blogStatus", isEdit ? "Saving blog post…" : "Creating blog post…");
+        if (isEdit) {
+          await blogRest(`admin_blog_posts?blog_post_id=eq.${encodeURIComponent(r.blog_post_id)}`, {
+            method: "PATCH",
+            headers: { Prefer: "return=representation" },
+            body: JSON.stringify(payload)
+          });
+        } else {
+          await blogRest("admin_blog_posts", {
+            method: "POST",
+            headers: { Prefer: "return=representation" },
+            body: JSON.stringify(payload)
+          });
+        }
+        host.innerHTML = "";
+        setStatus("blogStatus", `Saved "${title}" (${status}).`, "ok");
+        await loadBlogPosts();
+      } catch (err) {
+        setStatus("blogStatus", `Save failed: ${err.message || err}`, "err");
+      }
+    };
+    host.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  async function archiveBlogPost(id) {
+    if (!id || !requireOnline("blogStatus")) return;
+    if (!confirm("Archive this blog post? (It will be hidden from the public /blog/ page.)")) return;
+    try {
+      setStatus("blogStatus", "Archiving post…");
+      await blogRest(`admin_blog_posts?blog_post_id=eq.${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: "archived", updated_at: new Date().toISOString() })
+      });
+      setStatus("blogStatus", "Post archived.", "ok");
+      await loadBlogPosts();
+    } catch (err) {
+      setStatus("blogStatus", `Archive failed: ${err.message || err}`, "err");
+    }
+  }
+
   function bindEvents() {
     window.addEventListener("online", updateOnline);
     window.addEventListener("offline", updateOnline);
@@ -1228,6 +1526,10 @@
     $("kbNewBtn").onclick = () => openCatalogEditor("kbEditorHost", "knowledge", null, (msg) => { setStatus("kbStatus", msg, "ok"); loadKnowledge(); });
 
     $("formsSearchBtn").onclick = loadForms;
+    $("blogSearchBtn").onclick = loadBlogPosts;
+    $("blogFilter").onchange = loadBlogPosts;
+    $("blogSearch").addEventListener("keydown", (e) => { if (e.key === "Enter") loadBlogPosts(); });
+    $("blogNewBtn").onclick = () => openBlogEditor(null);
     $("formsNewBtn").onclick = () => openCatalogEditor("formsEditorHost", "forms", null, (msg) => { setStatus("formsStatus", msg, "ok"); loadForms(); });
 
     $("btnPublishNotice").onclick = handlePublishNotice;
